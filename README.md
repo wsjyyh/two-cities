@@ -7,6 +7,7 @@
 - **UE5 工程入口：** [打开 TwoCities.uproject](UE5/TwoCities/TwoCities.uproject)
 - **视觉规范：** [美术方向与资产标准](UE5/docs/ART_DIRECTION.md)
 - **制作计划：** [垂直切片路线与验收标准](UE5/docs/PRODUCTION_ROADMAP.md)
+- **资产候选：** [环境与人物资产评估清单](UE5/docs/ASSET_SHORTLIST.md)
 - **浏览器边界：** [UE 5.9 Web 目标说明](UE5/docs/WEB_TARGET.md)
 
 当前已建立 UE 5.9 C++ 工程骨架、桌面渲染配置、第一人称移动与调查接口、线索状态子系统。尚未导入最终环境/人物/动画资产，也未在 Unreal Editor 中编译、运行或进行 GPU 画面验收；因此本分支当前是新工程起点，不应被误认为已达到目标画质。

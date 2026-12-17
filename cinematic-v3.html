@@ -793,8 +793,8 @@ function updateHUD(){
  const r=roles[activeRole],bCount=(state.clueB?1:0)+(state.clueBSignal?1:0);
  const allClues=state.clueA&&state.clueB&&state.clueBSignal;
  $('missionKicker').textContent=r.kicker;
- $('missionTitle').textContent=state.caseOpen?'行李箱已经打开':(allClues?'前往行李箱会合':activeRole==='A'&&state.clueA?'前往站台与林澄会合':activeRole==='B'&&state.clueB&&!state.clueBSignal?'前往信号联锁柜':activeRole==='B'&&state.clueBSignal&&!state.clueA?'切换顾屿视角':'找到第一条线索');
- $('missionText').textContent=state.caseOpen?'信件已经揭开七年前的秘密。现在由你们共同决定结局。':(allClues?'三段证据已经汇合。切换到任一角色，前往站台尽头打开行李箱。':activeRole==='A'&&state.clueA?'车票已经找到。切换林澄视角，完成广播日志与信号联锁柜两段调查。':activeRole==='B'&&state.clueB&&!state.clueBSignal?'广播日志已保存。前往站台尽头的信号联锁柜，复位第七组脚步记录。':activeRole==='B'&&state.clueBSignal&&!state.clueA?'林澄的两段记录已经拼合。切换顾屿视角，找到车票。':'先分别完成顾屿与林澄的调查。');
+ $('missionTitle').textContent=state.caseOpen?'行李箱已经打开':(allClues?'前往行李箱会合':activeRole==='A'&&state.clueA?'前往站台与林澄会合':activeRole==='B'&&state.clueB&&!state.clueBSignal?'前往信号联锁柜':activeRole==='B'&&state.clueBSignal&&!state.clueA?'切换顾屿视角':r.title);
+ $('missionText').textContent=state.caseOpen?'信件已经揭开七年前的秘密。现在由你们共同决定结局。':(allClues?'三段证据已经汇合。切换到任一角色，前往站台尽头打开行李箱。':activeRole==='A'&&state.clueA?'车票已经找到。切换林澄视角，完成广播日志与信号联锁柜两段调查。':activeRole==='B'&&state.clueB&&!state.clueBSignal?'广播日志已保存。前往站台尽头的信号联锁柜，复位第七组脚步记录。':activeRole==='B'&&state.clueBSignal&&!state.clueA?'林澄的两段记录已经拼合。切换顾屿视角，找到车票。':r.text);
  $('subtitle').textContent=state.ending?'“这一次，我们都记得。”':(allClues?'“23 和 17。第七组脚步，终于有了位置。”':r.subtitle);
  $('clueAStatus').textContent='A线索：'+(state.clueA?'已取得':'未取得');
  $('clueBStatus').textContent='B线索：'+bCount+'/2';

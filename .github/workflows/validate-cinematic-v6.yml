@@ -38,7 +38,7 @@ jobs:
               "function addVolumetricBeam",
               "loadSet('wood_planks')",
               "loadSet('beige_wall_001')",
-              "dresden_station_night",
+              "dresden_station_night",\n              "shanghai_bund",\n              "scene.background=hdr",
               "new BokehPass",
               "function setCinemaQuality",
               "function loadCinematicTrain",

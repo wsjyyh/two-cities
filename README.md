@@ -1,6 +1,6 @@
 # 《双城成行》｜最新试玩版本
 
-<badge>v3 · 临川站：雨夜来信</badge>
+**v3 · 临川站：雨夜来信**
 
 **直接进入游戏：** https://wsjyyh.github.io/two-cities/cinematic-v3.html?rev=d61e0a6
 

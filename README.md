@@ -1,7 +1,7 @@
 # 《双城成行》当前可试玩版本
 
 **最新视觉版本：雨夜终点站 · 电影质感强化版**  
-打开：<https://wsjyyh.github.io/two-cities/cinematic-v2.html?rev=b023b45>
+打开：<https://wsjyyh.github.io/two-cities/cinematic-v2.html?rev=ee1da4c>
 
 这是继续保留自由行走、第一人称环视和双主角线索协作的实时 3D 场景，不是静态背景图或 360° 全景替代。新版加入 GTAO 环境遮蔽、Unreal Bloom、电影色彩分级与细颗粒、程序化大气天空、雨中灯光体积光束、更高分辨率的沥青 PBR，以及出租车、站台长椅、路灯、绿化花箱、城市天际线和霓虹小店等真实 3D 场景资产；开场镜头也改为更长的连续电影式运镜。
 

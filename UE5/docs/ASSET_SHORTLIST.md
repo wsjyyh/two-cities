@@ -15,6 +15,14 @@
 - 页面说明：93 个独立静态网格、PBR 细节法线、Lumen 与 Virtual Shadow Maps 动态灯光。
 - 评估重点：其维多利亚时代风格不等于临川站的现代城市设定；仅在可拆分复用的建筑结构和道具确有价值时考虑，不直接套用整套场景。
 
+## 免费城市环境样板
+
+### City Sample — Epic Games
+- Fab 页面：https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68
+- 页面标注为免费可下载样例项目，包含城市、建筑、车辆和 MetaHuman 人群，并展示 World Partition、Nanite、Lumen、Chaos、Niagara、MetaHuman、MetaSounds 与 TSR 等系统。
+- 适用方式：用于研究城市外围环境、交通、群众和 UE5 大场景组织；它不是现成的临川站关卡，不能直接替代车站资产。
+- 下载后仍须核对当前 Fab/Epic 内容许可和项目分发限制。
+
 ## 人物与表演
 
 - MetaHuman Creator：用于建立原创角色基底，需进一步定制服装、发型、材质、比例和表演。

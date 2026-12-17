@@ -128,7 +128,13 @@ const loader=new GLTFLoader();
 const clock=new THREE.Clock();
 let readyAssets=0,qualityMode='cinema',intro=false,introStart=0,freeMode=false,trainRoot=null;
 const loaded={station:false,platform:false,train:false,hdr:false};
-function progress(label){$('loadText').textContent=label;$('loadbar').firstElementChild.style.width=(readyAssets/4*100)+'%'}
+let modelsSettled=false;
+function progress(label){
+ $('loadText').textContent=label;
+ const count=Object.values(loaded).filter(Boolean).length;
+ $('loadbar').firstElementChild.style.width=(count/4*100)+'%';
+ if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500)}
+}
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',2400)}
 function castShadows(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=o.material.envMapIntensity??.8}}})}
 function centerAndScale(root,targetWidth,axis='x'){
@@ -140,7 +146,7 @@ function addModel(key,url,target,position,rotationY=0,axis='x'){
  return new Promise((resolve,reject)=>{
   loader.load(url,gltf=>{
    const root=gltf.scene;centerAndScale(root,target,axis);root.position.add(new THREE.Vector3(...position));root.rotation.y=rotationY;castShadows(root);scene.add(root);
-   loaded[key]=true;readyAssets++;progress('已载入 '+key+' · '+readyAssets+'/4');resolve(root);
+   loaded[key]=true;if(key==='train')trainRoot=root;progress('已载入 '+key+' · 场景资产就绪');resolve(root);
   },xhr=>{if(xhr.total)progress('正在载入 '+key+' · '+Math.round(xhr.loaded/xhr.total*100)+'%')},err=>{console.error('Asset load failed',key,err);reject(err)});
  });
 }
@@ -205,10 +211,12 @@ for(const x of [-.9,.9]){
 const assetTasks=[
  addModel('station',ASSETS.station,31,[0,0,-62],0,'x'),
  addModel('platform',ASSETS.platform,15,[-5.5,.45,-18],Math.PI/2,'x'),
- addModel('train',ASSETS.train,14,[0,.1,-20],Math.PI,'z')
+ addModel('train',ASSETS.train,14,[0,.1,-20],0,'z')
 ];
 Promise.allSettled(assetTasks).then(results=>{
+ modelsSettled=true;
  const failed=results.filter(x=>x.status==='rejected').length;
+ progress(failed?'部分模型加载完成 · 继续使用可用资产':'真实 3D 模型全部就绪');
  if(failed){$('assetError').classList.add('show');$('assetError').textContent='有 '+failed+' 个远程模型暂时无法下载。请检查网络后重试；其余已成功加载的真实 3D 模型仍可体验。';}
 });
 
@@ -217,8 +225,8 @@ new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/shan
  hdr.mapping=THREE.EquirectangularReflectionMapping;
  const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
  const env=pmrem.fromEquirectangular(hdr).texture;scene.environment=env;scene.environmentIntensity=.48;
- scene.background=hdr;scene.backgroundIntensity=.42;pmrem.dispose();loaded.hdr=true;readyAssets++;progress('夜景 HDR 环境已就绪 · 正在完成场景');
-},undefined,err=>{console.warn('HDR unavailable; using atmospheric fallback',err);loaded.hdr=true;readyAssets++;progress('使用本地夜景环境');});
+ scene.background=hdr;scene.backgroundIntensity=.42;pmrem.dispose();loaded.hdr=true;progress('夜景 HDR 环境已就绪 · 场景完成');
+},undefined,err=>{console.warn('HDR unavailable; using atmospheric fallback',err);loaded.hdr=true;progress('使用本地夜景环境');});
 
 // Warm practical lights and controlled volumetric shafts.
 function beam(from,to,color,opacity,radius){
@@ -284,6 +292,7 @@ const introLook=new THREE.CatmullRomCurve3([
 ]);
 const controls=new PointerLockControls(camera,renderer.domElement);
 controls.pointerSpeed=.7;
+renderer.domElement.addEventListener('click',()=>{if(freeMode&&!controls.isLocked)controls.lock()});
 const keys={};let velocity=new THREE.Vector3(),canExplore=false;
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 window.addEventListener('keyup',e=>keys[e.code]=false);

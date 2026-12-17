@@ -264,7 +264,7 @@ function openModal(mode){
   $('modalTitle').textContent='写给你们两个人的信';
   $('modalBody').textContent='“如果你们能一起打开这只箱子，说明至少还有两个人记得我。\\n\\n第七位乘客不是陌生人。七年前，站台上有三个人；记录里只留下了两个名字。有人把第三个名字从所有系统里删掉，也把你们共同经历的那一晚改写成了事故。\\n\\n末班车还会再来一次。你们可以追上它，也可以让这份记录再也无法被删除。”';
   $('evidenceArea').innerHTML='<div class="evidence"><div class="evidenceTop"><span>未寄出的信</span><span>23:17</span></div><div class="evidenceMain" style="font-size:20px">请不要再忘记我</div><div class="evidenceSub">收信人：顾屿 / 林澄<br>寄件人：第七位乘客</div><div class="evidenceStamp">勿销毁</div></div>';
-  submit.style.display='none';close.textContent='继续';
+  submit.style.display='none';close.style.display='none';
   $('choiceArea').style.display='block';
   $('choiceArea').innerHTML='<button class="choice" id="endingTrain" type="button"><b>选择一：登上末班车</b><small>你们决定追查那节不存在的第七号车厢。也许真相就在列车抵达的下一站。</small></button><button class="choice" id="endingStay" type="button"><b>选择二：留在站台</b><small>你们决定公开广播记录，让所有人都看见被删掉的名字。</small></button>';
   $('endingTrain').addEventListener('click',()=>finishEnding('train'));
@@ -342,7 +342,7 @@ async function loadEnvironment(id){
 }
 
 async function setRole(role,fade=true){
- if(role===activeRole && panoTexture)return;
+ if(role===activeRole && panoTexture){yaw=roles[role].yaw;pitch=roles[role].pitch;setCamera();updateHUD();return;}
  const transition=$('transition');
  if(fade)transition.classList.add('show');
  activeRole=role;
@@ -378,10 +378,7 @@ function updateProjection(){
 function render(){
  requestAnimationFrame(render);
  const t=clock.getElapsedTime();
- for(const h of hotspots){
-  if(h.group.visible){h.ring.material.opacity=.76+.18*Math.sin(t*2);h.group.scale.setScalar(1+.055*Math.sin(t*2));}
- }
- updateProjection();
+ updateHotspots(t);
  drawRain();
  renderer.render(scene,camera);
 }

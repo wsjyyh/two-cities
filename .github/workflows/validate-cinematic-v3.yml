@@ -1,4 +1,5 @@
 name: Validate cinematic v3
+# Re-run checks on the final polished vertical slice.
 
 on:
   push:

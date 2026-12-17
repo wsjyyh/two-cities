@@ -127,8 +127,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;col
 #quickSettings{position:fixed;z-index:14;right:clamp(18px,4vw,52px);top:clamp(72px,8vh,92px);display:flex;gap:7px;pointer-events:auto}
 #quickSettings button,#mobileFlash{border:1px solid #d9c49e55;background:rgba(7,13,19,.72);backdrop-filter:blur(12px);color:#d8c9ad;padding:8px 11px;border-radius:2px;font:10px/1.2 monospace;letter-spacing:.08em;cursor:pointer}
 #quickSettings button:hover,#mobileFlash:hover{border-color:#d9c49e;color:#fff1d7}
-#mobileFlash{display:none;position:fixed;z-index:14;right:22px;bottom:92px;border-radius:50%;width:54px;height:54px;padding:0}
-@media(max-width:760px){#quickSettings{top:66px;right:12px}#quickSettings button{font-size:9px;padding:7px 8px}#mobileFlash{display:block;right:22px;bottom:94px}}
+#mobileFlash{display:none;position:fixed;z-index:14;right:22px;bottom:calc(138px + env(safe-area-inset-bottom));border-radius:50%;width:54px;height:54px;padding:0}
+@media(max-width:760px){#quickSettings{top:58px;right:12px}#quickSettings button{font-size:9px;padding:7px 8px}#mobileFlash{display:block;right:22px;bottom:calc(138px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>

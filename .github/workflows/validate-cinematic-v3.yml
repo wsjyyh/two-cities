@@ -1,0 +1,35 @@
+name: Validate cinematic v3
+
+on:
+  push:
+    branches: [cinematic-v3-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and syntax-check the game module
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path("cinematic-v3.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', page, re.S)
+          if not match:
+              raise SystemExit("module script not found")
+          Path("/tmp/cinematic-v3.mjs").write_text(match.group(1), encoding="utf-8")
+          ids = re.findall(r'\bid="([^"]+)"', page)
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          if duplicates:
+              raise SystemExit("duplicate HTML ids: " + ", ".join(duplicates))
+          print("HTML IDs:", len(ids), "unique")
+          PY
+          node --check /tmp/cinematic-v3.mjs

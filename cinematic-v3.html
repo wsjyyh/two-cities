@@ -591,6 +591,30 @@ function addCity(office,apartment){
  }
 }
 
+function addProceduralSkyline(){
+ const windows=makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle='#111b24';ctx.fillRect(0,0,w,h);
+  for(let y=0;y<24;y++)for(let x=0;x<18;x++){
+   const seed=(x*71+y*137)%17;if(seed<6)continue;
+   ctx.fillStyle=seed%3!==0?'rgba(213,171,112,.62)':'rgba(112,157,178,.35)';
+   ctx.fillRect(8+x*27,8+y*20,8,11);
+  }
+ },512,512);
+ windows.wrapS=windows.wrapT=THREE.RepeatWrapping;
+ const material=new THREE.MeshStandardMaterial({color:0x52606b,map:windows,emissiveMap:windows,emissive:new THREE.Color(0x6a5944),emissiveIntensity:.18,roughness:.94,metalness:.02});
+ const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,42);
+ const dummy=new THREE.Object3D();let seed=92731;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<42;i++){
+  const side=i%4;
+  const x=side===0?-48-rnd()*18:side===1?48+rnd()*18:(rnd()-.5)*92;
+  const z=side===2?-52-rnd()*18:side===3?34+rnd()*18:(rnd()-.5)*104;
+  const h=10+rnd()*28,w=5+rnd()*8,d=5+rnd()*9;
+  dummy.position.set(x,h*.5,z);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+  mesh.setColorAt(i,new THREE.Color().setHSL(.56+rnd()*.035,.12,.16+rnd()*.08));
+ }
+ mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;scene.add(mesh);
+}
 function addCanvasPanel(text,sub,x,y,z,w,h,rotationY=0){
  const mat=makeSign(text,sub);
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
@@ -617,6 +641,28 @@ function makeConsole(){
  screen.position.set(0,1.02,.39);group.add(screen);
  const keyboard=new THREE.Mesh(new RoundedBoxGeometry(.68,.045,.24,3,.025),new THREE.MeshStandardMaterial({color:0x899092,metalness:.6,roughness:.4}));
  keyboard.position.set(0,.77,.28);group.add(keyboard);
+ scene.add(group);return group;
+}
+function makeSignalPanel(){
+ const group=new THREE.Group();group.position.set(8.1,0,-13.6);
+ const shell=new THREE.MeshPhysicalMaterial({color:0x202c31,metalness:.68,roughness:.42,clearcoat:.18});
+ const brass=new THREE.MeshStandardMaterial({color:0x92734b,metalness:.78,roughness:.32});
+ const screenTex=makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle='#071218';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#7fa9a2';ctx.font='bold 42px monospace';ctx.fillText('INTERLOCK / 03',22,60);
+  ctx.fillStyle='#d8c9a8';ctx.font='30px monospace';ctx.fillText('CHANNEL 07: LOCKED',22,120);
+  ctx.fillStyle='#d18c72';ctx.fillText('RESET SEQUENCE REQUIRED',22,180);
+ },512,230);
+ const cabinet=new THREE.Mesh(new RoundedBoxGeometry(.9,1.5,.48,5,.07),shell);cabinet.position.y=.78;group.add(cabinet);
+ const screen=new THREE.Mesh(new RoundedBoxGeometry(.72,.38,.035,4,.025),new THREE.MeshStandardMaterial({map:screenTex,emissiveMap:screenTex,emissive:new THREE.Color(0x426b65),emissiveIntensity:.22,roughness:.35}));
+ screen.position.set(0,1.12,.25);group.add(screen);
+ const colors=[0xb64d3f,0xd1a75d,0x5c9583];
+ colors.forEach((color,i)=>{
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:i===0?.42:.12,roughness:.3}));
+  lamp.position.set(-.22+i*.22,.78,.26);group.add(lamp);
+ });
+ const lever=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.42,10),brass);lever.position.set(.27,.47,.27);lever.rotation.z=-.3;group.add(lever);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.14),brass);base.position.set(.27,.28,.27);group.add(base);
  scene.add(group);return group;
 }
 function makeSuitcase(){
@@ -696,7 +742,7 @@ function addWorldAssets(g){
  if(signal){const s=signal.scene;s.position.set(4.4,0,-22);s.rotation.y=Math.PI;scene.add(s);setShadows(s);}
  const box=assets.signalBox;
  if(box){const s=box.scene;s.position.set(9,0,-15);s.rotation.y=-Math.PI/2;scene.add(s);setShadows(s);colliders.push({minX:7,maxX:15,minZ:-20,maxZ:-9});}
- addCity(assets.office,assets.apartment);
+ addProceduralSkyline();
 }
 function buildWorld(){
  makeEnvironment();
@@ -711,9 +757,10 @@ function buildWorld(){
  addPuddles();
  addRainRipples();
  addCanvasPanel('临川站','LINCHUAN RAILWAY STATION',-17,6.2,-5.8,5.6,1.6,0);
- const ticket=makeTicket(),consoleGroup=makeConsole(),caseGroup=makeSuitcase();
+ const ticket=makeTicket(),consoleGroup=makeConsole(),signalGroup=makeSignalPanel(),caseGroup=makeSuitcase();
  interactables.push({id:'ticket',role:'A',name:'被雨水浸湿的半张车票',object:ticket,marker:addMarker(ticket),position:ticket.position.clone()});
  interactables.push({id:'log',role:'B',name:'被删除的广播日志',object:consoleGroup,marker:addMarker(consoleGroup),position:consoleGroup.position.clone().add(new THREE.Vector3(0,1.4,0))});
+ interactables.push({id:'signal',role:'B',name:'站台信号联锁柜',object:signalGroup,marker:addMarker(signalGroup),position:signalGroup.position.clone().add(new THREE.Vector3(0,1.0,0))});
  interactables.push({id:'case',role:'both',name:'旧式行李箱',object:caseGroup,marker:addMarker(caseGroup),position:caseGroup.position.clone()});
  addNPC(assets.male,new THREE.Vector3(-8.2,.02,6.3),Math.PI*.94,'顾屿');
  addNPC(assets.female,new THREE.Vector3(-5.1,.82,-14.5),Math.PI*.08,'林澄');

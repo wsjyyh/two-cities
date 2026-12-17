@@ -2,7 +2,7 @@ name: Validate cinematic v6
 
 on:
   push:
-    branches: [cinematic-v6-filmgrade, main]
+    branches: [cinematic-v6-filmgrade, cinematic-v6-hdr-backdrops, main]
   workflow_dispatch:
 
 permissions:

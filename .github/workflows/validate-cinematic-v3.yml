@@ -2,7 +2,7 @@ name: Validate cinematic v3
 
 on:
   push:
-    branches: [cinematic-v3-build]
+    branches: [main, cinematic-v3-build]
   workflow_dispatch:
 
 permissions:

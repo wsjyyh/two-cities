@@ -138,7 +138,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;col
 <div id="quickSettings"><button id="qualityToggle" type="button">画质优先</button><button id="soundToggle" type="button">声音：开</button></div>
 <section id="mission"><div class="kicker" id="missionKicker">顾屿视角 · 站外广场</div><h2 id="missionTitle">找到那张车票</h2><div id="missionText">雨夜里，末班车正在驶向临川站。你需要找到那张被撕开的车票。</div></section>
 <div id="roles"><button class="role active" id="roleA" type="button">顾屿 · A</button><button class="role" id="roleB" type="button">林澄 · B</button></div>
-<div id="clues"><span id="clueAStatus">A线索：未取得</span><span id="clueBStatus">B线索：未取得</span></div>
+<div id="clues"><span id="clueAStatus">A线索：未取得</span><span id="clueBStatus">B线索：0/2</span></div>
 <div id="crosshair"></div><div id="prompt"></div>
 <div id="subtitle">“车站的钟停在 23:17。可我明明听见，列车还没有进站。”</div>
 <div id="controlsHint">WASD 移动 · 鼠标环视 · Shift 奔跑 · E 调查 · F 手电筒<br>手机：左侧摇杆移动，右侧滑动环视</div>
@@ -245,7 +245,7 @@ const MODEL={
  male:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
  female:'https://tevy.dev/models/hiker/v1/lod0.glb',
 };
-const state={clueA:false,clueB:false,caseOpen:false,ending:null};
+const state={clueA:false,clueB:false,clueBSignal:false,signalAttempts:0,signalLockoutUntil:0,caseOpen:false,ending:null};
 const roles={
  A:{name:'顾屿',kicker:'顾屿视角 · 站外广场',title:'找到那张车票',text:'你在站外广场。走向候车区，找到那张被撕开的末班车票。',subtitle:'“车站的钟停在 23:17。可我明明听见，列车还没有进站。”',spawn:new THREE.Vector3(-12,0,17),yaw:0,pitch:-.04},
  B:{name:'林澄',kicker:'林澄视角 · 站台 03',title:'调出广播记录',text:'你在站台边。走到控制台，调出被删除的广播记录。',subtitle:'“记录里只有六名乘客，可我听见了七个人的脚步声。”',spawn:new THREE.Vector3(-4.55,.82,-4),yaw:0,pitch:-.02}
@@ -790,14 +790,18 @@ function setRole(role,teleport=true){
 }
 function updateHUD(){
  $('roleA').classList.toggle('active',activeRole==='A');$('roleB').classList.toggle('active',activeRole==='B');
- const r=roles[activeRole];$('missionKicker').textContent=r.kicker;
- $('missionTitle').textContent=state.caseOpen?'行李箱已经打开':(activeRole==='A'&&state.clueA?'前往站台与林澄会合':activeRole==='B'&&state.clueB?'前往行李箱会合':r.title);
- $('missionText').textContent=state.caseOpen?'信件已经揭开七年前的秘密。现在由你们共同决定结局。':(activeRole==='A'&&state.clueA?'车票已经找到。切换林澄视角，取得广播日志。':activeRole==='B'&&state.clueB?'广播日志已经保存。切换顾屿视角，找到另一半线索。':r.text);
- $('subtitle').textContent=state.ending?'“这一次，我们都记得。”':(state.clueA&&state.clueB?'“23 和 17。不是座位号，是被删除的时间。”':r.subtitle);
+ const r=roles[activeRole],bCount=(state.clueB?1:0)+(state.clueBSignal?1:0);
+ const allClues=state.clueA&&state.clueB&&state.clueBSignal;
+ $('missionKicker').textContent=r.kicker;
+ $('missionTitle').textContent=state.caseOpen?'行李箱已经打开':(activeRole==='A'&&state.clueA?'前往站台与林澄会合':activeRole==='B'&&state.clueB&&!state.clueBSignal?'前往信号联锁柜':activeRole==='B'&&state.clueBSignal?'前往行李箱会合':r.title);
+ $('missionText').textContent=state.caseOpen?'信件已经揭开七年前的秘密。现在由你们共同决定结局。':(activeRole==='A'&&state.clueA?'车票已经找到。切换林澄视角，完成广播日志与信号联锁柜两段调查。':activeRole==='B'&&state.clueB&&!state.clueBSignal?'广播日志已保存。前往站台尽头的信号联锁柜，复位第七组脚步记录。':activeRole==='B'&&state.clueBSignal?'两段站台记录已经拼合。切换顾屿视角，前往行李箱完成共同解谜。':r.text);
+ $('subtitle').textContent=state.ending?'“这一次，我们都记得。”':(allClues?'“23 和 17。第七组脚步，终于有了位置。”':r.subtitle);
  $('clueAStatus').textContent='A线索：'+(state.clueA?'已取得':'未取得');
- $('clueBStatus').textContent='B线索：'+(state.clueB?'已取得':'未取得');
- $('clueAStatus').style.color=state.clueA?'#e5cda5':'#d1d7d2';$('clueBStatus').style.color=state.clueB?'#e5cda5':'#d1d7d2';
+ $('clueBStatus').textContent='B线索：'+bCount+'/2';
+ $('clueAStatus').style.color=state.clueA?'#e5cda5':'#d1d7d2';
+ $('clueBStatus').style.color=bCount===2?'#e5cda5':'#d1d7d2';
 }
+
 function openModal(mode){
  modalMode=mode;$('evidenceArea').innerHTML='';$('codeArea').style.display='none';$('choiceArea').style.display='none';
  $('modalClose').style.display='inline-block';$('modalSubmit').style.display='inline-block';$('modalClose').textContent='返回现场';
@@ -811,9 +815,16 @@ function openModal(mode){
   $('modalBody').textContent='站台控制台的日志被人手动截断。末尾时间戳没有被清除，系统还留下了一条异常备注。';
   $('evidenceArea').innerHTML='<div class="logSheet"><div class="logHead">临川站 · 站台广播系统 / ARCHIVE 03</div><div class="logLine"><span>23:16:58</span><span>末班车进站提示</span></div><div class="logLine"><span>23:17:02</span><span>停止人工广播</span></div><div class="logLine"><span>23:17:08</span><span>检票人数：06</span></div><div class="logLine logAlert"><span>23:17:11</span><span>脚步声识别：07 组</span></div><div class="logLine"><span>23:17:12</span><span>乘客名单已覆盖</span></div><div style="margin-top:10px;color:#8d392e;font-weight:bold">备注：末尾两位时间数字不得删除。</div></div>';
   $('modalSubmit').textContent='保存广播日志';
+ }else if(mode==='signal'){
+  $('modalEyebrow').textContent='EVIDENCE B2 · 林澄的联锁复位';
+  $('modalTitle').textContent='第七组脚步的信号记录';
+  $('modalBody').textContent='信号柜没有保存乘客姓名，只保留了三段联锁通道编号。检修备注要求：先读站台编号，再读车次，最后回到首通道。输入三位复位序列，错误三次会触发全站联锁锁定。';
+  $('evidenceArea').innerHTML='<div class="logSheet"><div class="logHead">INTERLOCK / CHANNEL 07</div><div class="logLine"><span>PLATFORM</span><span>03</span></div><div class="logLine"><span>TRAIN</span><span>02</span></div><div class="logLine"><span>RETURN</span><span>01</span></div><div class="logLine logAlert"><span>RESET ORDER</span><span>03 → 02 → 01</span></div></div>';
+  $('codeArea').style.display='block';$('codeInput').maxLength=3;$('codeInput').value='';$('codeInput').placeholder='— — —';$('codeInput').setAttribute('aria-label','三位信号复位序列');
+  $('modalSubmit').textContent='执行联锁复位';
  }else if(mode==='case'){
   $('modalEyebrow').textContent='SHARED EVIDENCE · 双人共同解谜';$('modalTitle').textContent='行李箱的四位密码';
-  $('modalBody').textContent='顾屿的车票给出车次前两位：23。林澄的广播日志留下了时间末两位：17。把两条线索按顺序拼接。';
+  $('modalBody').textContent='顾屿的车票给出车次前两位：23。林澄的广播日志留下时间末两位：17；信号柜确认第七组脚步经过 03 号站台。把时间拼成四位数。';
   $('codeArea').style.display='block';$('codeInput').value='';$('modalSubmit').textContent='输入密码并打开';
  }else if(mode==='letter'){
   $('modalEyebrow').textContent='THE SEVENTH PASSENGER';$('modalTitle').textContent='写给你们两个人的信';
@@ -885,19 +896,34 @@ function revealCaseLetter(){
 function collectClue(which){
  if(which==='A')state.clueA=true;else state.clueB=true;
  closeModal();updateHUD();
- if(state.clueA&&state.clueB)showToast('两条线索已经汇合。现在去站台尽头打开行李箱，密码是 2317。');
- else showToast(which==='A'?'车票已收好。切换到林澄视角，去站台控制台寻找另一半记录。':'广播日志已保存。切换到顾屿视角，寻找车票。');
+ if(state.clueA&&state.clueB&&state.clueBSignal)showToast('三段证据已经汇合。切换顾屿视角，前往行李箱。');
+ else if(which==='A')showToast('车票已收好。切换林澄视角：先查广播日志，再查信号联锁柜。');
+ else showToast('广播日志已保存。继续调查站台尽头的信号联锁柜。');
 }
 function submitModal(){
  if(modalMode==='ticket'){collectClue('A');return;}
  if(modalMode==='log'){collectClue('B');return;}
+ if(modalMode==='signal'){
+  if($('codeInput').value.trim()!=='321'){
+   state.signalAttempts++;
+   if(state.signalAttempts>=3){
+    state.signalAttempts=0;state.signalLockoutUntil=clock.elapsedTime+12;
+    closeModal();showToast('共享失误：联锁系统进入 12 秒安全锁定，两位角色都无法操作。');
+   }else showToast('复位顺序错误。检查站台编号、车次与返回通道的顺序。');
+   return;
+  }
+  state.clueBSignal=true;state.signalAttempts=0;$('codeInput').maxLength=4;$('codeInput').placeholder='— — — —';
+  closeModal();updateHUD();showToast('信号联锁已复位。第七组脚步被定位在 03 号站台。');return;
+ }
  if(modalMode==='case'){
-  if($('codeInput').value.trim()!=='2317'){showToast('密码不正确。车票给出 23，广播日志给出 17。');return;}
+  if(!state.clueA||!state.clueB||!state.clueBSignal){showToast('证据链尚未完整。');return;}
+  if($('codeInput').value.trim()!=='2317'){showToast('密码不正确。车票给出 23，广播记录给出 17。');return;}
   state.caseOpen=true;
   const caseObj=interactables.find(i=>i.id==='case');if(caseObj)caseObj.marker.visible=false;
   revealCaseLetter();
  }
 }
+
 function finishEnding(which){
  state.ending=which;$('modal').classList.remove('show');modalMode=null;
  controlsEnabled=false;
@@ -914,7 +940,7 @@ function finishEnding(which){
  requestAnimationFrame(endingMove);
 }
 function resetStory(){
- state.clueA=false;state.clueB=false;state.caseOpen=false;state.ending=null;
+ state.clueA=false;state.clueB=false;state.clueBSignal=false;state.signalAttempts=0;state.signalLockoutUntil=0;state.caseOpen=false;state.ending=null;
  const caseObj=interactables.find(i=>i.id==='case');
  if(caseObj?.object.userData.lidPivot)caseObj.object.userData.lidPivot.rotation.set(0,0,0);
  cameraShotState=null;$('cinemaBars').classList.remove('active');
@@ -952,7 +978,8 @@ function updatePrompt(time){
  nearestInteractable=null;
  let best=99;
  for(const item of interactables){
-  const visible=(item.role==='both'?state.clueA&&state.clueB&&!state.caseOpen:item.role===activeRole&&!(item.id==='ticket'&&state.clueA)&&!(item.id==='log'&&state.clueB));
+  const signalLocked=item.id==='signal'&&clock.elapsedTime<state.signalLockoutUntil;
+  const visible=(item.role==='both'?state.clueA&&state.clueB&&state.clueBSignal&&!state.caseOpen:item.role===activeRole&&!(item.id==='ticket'&&state.clueA)&&!(item.id==='log'&&state.clueB)&&!(item.id==='signal'&&state.clueBSignal)&&!signalLocked);
   item.marker.visible=visible;
   if(!visible)continue;
   item.marker.position.y=item.marker.userData.baseY+.08*Math.sin(time*2.1);
@@ -971,6 +998,7 @@ function interact(){
  if(nearestInteractable){
   if(nearestInteractable.id==='ticket')startClueShot('ticket');
   else if(nearestInteractable.id==='log')startClueShot('log');
+  else if(nearestInteractable.id==='signal')startClueShot('signal');
   else if(nearestInteractable.id==='case')startClueShot('case');
  }else showToast('靠近线索并将视线对准它，再按 E 调查。');
 }

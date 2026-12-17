@@ -35,6 +35,12 @@ window.addEventListener('unhandledrejection', function (event) {
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;color:var(--paper);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;touch-action:none}
 #world{position:fixed;inset:0;z-index:0}
 #world canvas{display:block;width:100%;height:100%;outline:none}
+#cinemaBars{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .55s ease}
+#cinemaBars::before,#cinemaBars::after{content:"";position:absolute;left:0;right:0;height:0;background:#030507;transition:height .85s cubic-bezier(.2,.7,.2,1)}
+#cinemaBars::before{top:0}#cinemaBars::after{bottom:0}
+#cinemaBars.active{opacity:1}
+#cinemaBars.active::before,#cinemaBars.active::after{height:5.2vh}
+@media(max-width:760px){#cinemaBars.active::before,#cinemaBars.active::after{height:3.6vh}}
 #grade{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,14,.34),transparent 22%,transparent 68%,rgba(4,8,12,.42)),radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(2,6,10,.34) 100%)}
 #grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
 .bar{position:fixed;left:0;right:0;height:clamp(18px,3.3vh,34px);background:#05090d;z-index:20;pointer-events:none}
@@ -135,7 +141,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;col
 <div id="loading"><div class="loadCard"><div class="loadKicker">REAL-TIME 3D WORLD · NOT A PANORAMA</div><div class="loadTitle">双城成行</div><div class="loadDesc">正在装载车站、列车、人物与真实材质。<br>如果部分外部资源无法访问，将自动使用内置场景继续启动。</div><div id="loadTrack"><div id="loadBar"></div></div><div id="loadState">LOADING 3D ASSETS · 04%</div><div id="errorText"></div></div></div>
 <div id="opening"><div class="openCard"><div class="openKicker">ACT I · THE LAST TRAIN</div><h1 class="openTitle">雨夜终点站</h1><div class="openDesc">23:17，临川站。<br>这一次，你不是在看一张车站照片。<br>你将真正走进站台，在列车、建筑与雨水之间寻找线索。<br><br>顾屿和林澄分别看见不同的真相。只有两个人的发现汇合，<br>那只行李箱才会打开。</div><div class="openMeta">电影镜头开场 · 实时 3D 场景 · 双主角双线索协作</div><button class="primary" id="startBtn" type="button">进入电影</button></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalCard"><div class="modalEyebrow" id="modalEyebrow">CASE FILE · 23:17</div><h3 class="modalTitle" id="modalTitle">现场线索</h3><div class="modalBody" id="modalBody"></div><div id="evidenceArea"></div><div id="codeArea" style="display:none"><input id="codeInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="— — — —" aria-label="四位密码"></div><div id="choiceArea" style="display:none"></div><div class="modalActions"><button class="secondary" id="modalClose" type="button">返回现场</button><button class="primary" id="modalSubmit" type="button">收下线索</button></div></div></div>
-<div id="fade"></div><div id="toast" role="status" aria-live="polite"></div>
+<div id="cinemaBars" aria-hidden="true"></div><div id="fade"></div><div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -147,6 +153,8 @@ import {AnimationMixer} from 'three';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
@@ -171,7 +179,18 @@ const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.08,1200);
 camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),isMobile?.055:.105,.24,.94);
+const gtaoPass=!isMobile?new GTAOPass(
+ scene,camera,
+ Math.max(320,Math.floor(innerWidth*renderPixelRatio*.72)),
+ Math.max(180,Math.floor(innerHeight*renderPixelRatio*.72)),
+ undefined,
+ {radius:.34,distanceExponent:1.15,thickness:.82,distanceFallOff:1,scale:.82,samples:8},
+ {lumaPhi:8,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:8}
+):null;
+if(gtaoPass){gtaoPass.blendIntensity=.42;composer.addPass(gtaoPass);}
+const bokehPass=!isMobile?new BokehPass(scene,camera,{focus:14,aperture:.0002,maxblur:.0055}):null;
+if(bokehPass){bokehPass.enabled=false;composer.addPass(bokehPass);}
+const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),isMobile?.055:.095,.22,.95);
 composer.addPass(bloomPass);
 const FilmGradeShader={
  uniforms:{tDiffuse:{value:null},uTime:{value:0},uGrain:{value:isMobile?.004:.008},uVignette:{value:.26}},
@@ -199,6 +218,10 @@ composer.addPass(filmPass);
 composer.addPass(new OutputPass());
 composer.setPixelRatio(renderPixelRatio);
 composer.setSize(innerWidth,innerHeight);
+if(gtaoPass)gtaoPass.setSize(
+ Math.max(320,Math.floor(innerWidth*renderPixelRatio*.72)),
+ Math.max(180,Math.floor(innerHeight*renderPixelRatio*.72))
+);
 const clock=new THREE.Clock();
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
@@ -828,7 +851,10 @@ function updateRain(dt){
 }
 function startIntro(){
  started=true;$('opening').classList.add('hide');setTimeout(()=>$('opening').style.display='none',850);
+ $('cinemaBars').classList.add('active');
  controlsEnabled=false;trainStopped=false;trainArrivalTime=clock.elapsedTime;if(trainRoot)trainRoot.position.z=trainStartZ;
+ camera.fov=47;camera.updateProjectionMatrix();
+ if(bokehPass){bokehPass.enabled=true;bokehPass.uniforms.aperture.value=.0002;bokehPass.uniforms.maxblur.value=.0055;}
  const endPos=new THREE.Vector3(roles.A.spawn.x,roles.A.spawn.y+1.68,roles.A.spawn.z);
  const endTarget=new THREE.Vector3(-4,2,-12);
  const cameraPath=new THREE.CatmullRomCurve3([
@@ -852,9 +878,15 @@ function updateIntro(now){
  if(!intro)return;
  const raw=Math.min(1,(now-intro.start)/intro.duration),t=THREE.MathUtils.smoothstep(raw,0,1);
  camera.position.copy(intro.cameraPath.getPoint(t));
- camera.lookAt(intro.targetPath.getPoint(t));
+ camera.fov=47+11*t;camera.updateProjectionMatrix();
+ const focusTarget=intro.targetPath.getPoint(t);
+ camera.lookAt(focusTarget);
+ if(bokehPass)bokehPass.uniforms.focus.value=Math.max(2,camera.position.distanceTo(focusTarget));
  if(raw>=1){
   intro=null;controlsEnabled=true;player.position.copy(roles.A.spawn);yaw=roles.A.yaw;pitch=roles.A.pitch;
+  $('cinemaBars').classList.remove('active');
+  camera.fov=60;camera.updateProjectionMatrix();
+  if(bokehPass){bokehPass.enabled=false;bokehPass.uniforms.aperture.value=0;}
   camera.position.set(player.position.x,player.floor+1.68,player.position.z);camera.rotation.set(pitch,yaw,0,'YXZ');
   updateHUD();$('subtitle').textContent=roles.A.subtitle;
   if(!isMobile)renderer.domElement.requestPointerLock?.();
@@ -915,6 +947,10 @@ window.addEventListener('resize',()=>{
  const ratio=Math.min(devicePixelRatio||1,isMobile?1.1:1.35);
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
  composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);
+ if(gtaoPass)gtaoPass.setSize(
+  Math.max(320,Math.floor(innerWidth*ratio*.72)),
+  Math.max(180,Math.floor(innerHeight*ratio*.72))
+ );
 });
 
 async function boot(){

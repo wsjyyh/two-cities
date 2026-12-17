@@ -4,7 +4,7 @@
 #include "UObject/Interface.h"
 #include "TCInteractable.generated.h"
 
-UINTERFACE(BlueprintType)
+UINTERFACE(BlueprintType, MinimalAPI)
 class UTCInteractable : public UInterface
 {
     GENERATED_BODY()

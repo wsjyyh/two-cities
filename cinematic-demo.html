@@ -3,595 +3,467 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101a20">
-<title>双城成行 · 雨夜终点站 | 电影级3D体验样片</title>
+<meta name="theme-color" content="#0b1116">
+<title>双城成行 · 雨夜终点站 | 360°电影化第一视角样片</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://cdn.mint.gg" crossorigin>
 <link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 <style>
-:root{color-scheme:dark;--gold:#d7b47a;--paper:#e8e1d4;--muted:#9ba6a7;--panel:rgba(11,18,22,.76)}
+:root{color-scheme:dark;--gold:#d6bd91;--paper:#eee7da;--muted:#aeb8b7;--panel:rgba(9,15,19,.82)}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111b21;color:var(--paper);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
-#stage{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%;outline:none}
-#vignette{pointer-events:none;position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(3,8,11,.18) 78%,rgba(3,8,11,.52) 100%)}
-#grain{pointer-events:none;position:fixed;inset:0;z-index:3;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
-#bars:before,#bars:after{content:"";position:fixed;left:0;right:0;height:clamp(22px,5vh,54px);background:#05090c;z-index:8;pointer-events:none}
-#bars:before{top:0}#bars:after{bottom:0}
-#topbar{position:fixed;z-index:10;top:clamp(58px,7vh,84px);left:clamp(18px,4vw,54px);right:clamp(18px,4vw,54px);display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
-.brand{font-size:11px;letter-spacing:.34em;color:#d9c6a3;text-transform:uppercase}
-.brand b{display:block;margin-top:9px;font-size:15px;letter-spacing:.22em;font-weight:500;color:#f0e8d9}
-#chapter{font-size:10px;letter-spacing:.25em;color:#a9b3b0;text-align:right;line-height:1.9}
-#mission{position:fixed;z-index:10;top:clamp(112px,14vh,150px);left:clamp(18px,4vw,54px);max-width:300px;pointer-events:none}
-.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--gold);margin-bottom:10px}
-#missionTitle{font-family:Georgia,"Noto Serif SC",serif;font-size:clamp(19px,2vw,27px);font-weight:400;letter-spacing:.08em;margin:0 0 8px}
-#missionText{font-size:12px;line-height:1.8;color:#bac2bf;max-width:260px}
-#rolebar{position:fixed;z-index:12;right:clamp(18px,4vw,54px);top:clamp(112px,14vh,150px);display:flex;gap:7px}
-.role{border:1px solid rgba(224,205,169,.25);background:rgba(9,15,19,.58);color:#c9d0ca;padding:10px 14px;font-size:11px;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(12px)}
-.role.active{border-color:var(--gold);color:#f2dfb9;background:rgba(126,92,48,.2)}
-#clueStatus{position:fixed;z-index:10;right:clamp(18px,4vw,54px);top:calc(clamp(112px,14vh,150px) + 46px);font-size:10px;line-height:2;color:#aeb9b5;text-align:right;pointer-events:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090f13;color:var(--paper);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#grade{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(4,9,12,.24),transparent 24%,transparent 66%,rgba(4,8,11,.42)),radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(2,6,9,.34) 100%);mix-blend-mode:multiply}
+#grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.085;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+#rain{position:fixed;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;opacity:.38}
+.bar{position:fixed;left:0;right:0;height:clamp(20px,4.2vh,42px);background:#05090c;z-index:20;pointer-events:none}
+#barTop{top:0}#barBottom{bottom:0}
+#topbar{position:fixed;z-index:12;top:clamp(48px,6vh,68px);left:clamp(18px,4vw,54px);right:clamp(18px,4vw,54px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{font-size:9px;letter-spacing:.34em;color:#d5c5a7;text-transform:uppercase;text-shadow:0 2px 14px #000}
+.brand b{display:block;margin-top:8px;font:500 15px/1.2 Georgia,"Noto Serif SC",serif;letter-spacing:.24em;color:#f0e8da}
+#chapter{text-align:right;font:9px/1.9 monospace;letter-spacing:.2em;color:#c0c8c3;text-shadow:0 2px 14px #000}
+#mission{position:fixed;z-index:12;top:clamp(108px,14vh,140px);left:clamp(18px,4vw,54px);max-width:min(330px,46vw);pointer-events:none;text-shadow:0 2px 16px #000}
+.eyebrow{font:9px/1.5 monospace;letter-spacing:.25em;color:var(--gold);margin-bottom:10px}
+#missionTitle{font:400 clamp(20px,2.2vw,29px)/1.35 Georgia,"Noto Serif SC",serif;letter-spacing:.08em;margin:0 0 8px}
+#missionText{font-size:11px;line-height:1.85;color:#d0d5d0;max-width:290px}
+#rolebar{position:fixed;z-index:15;right:clamp(18px,4vw,54px);top:clamp(108px,14vh,140px);display:flex;gap:7px}
+.role{min-height:40px;border:1px solid rgba(224,205,169,.28);background:rgba(7,13,17,.66);color:#d3d7d0;padding:9px 13px;font-size:10px;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(10px)}
+.role.active{border-color:#d6bd91;color:#f0dfbf;background:rgba(110,83,48,.34)}
+#clueStatus{position:fixed;z-index:12;right:clamp(18px,4vw,54px);top:calc(clamp(108px,14vh,140px) + 51px);font:9px/2 monospace;letter-spacing:.08em;color:#d0d5d0;text-align:right;text-shadow:0 2px 12px #000;pointer-events:none}
 #clueStatus span{display:inline-block;margin-left:12px}
-#crosshair{position:fixed;z-index:9;left:50%;top:50%;width:7px;height:7px;border:1px solid rgba(242,230,205,.75);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(220,194,144,.28);pointer-events:none}
-#prompt{position:fixed;z-index:11;left:50%;bottom:clamp(94px,13vh,132px);transform:translateX(-50%);padding:10px 16px;background:rgba(7,12,15,.72);border:1px solid rgba(220,194,144,.25);backdrop-filter:blur(12px);font-size:12px;letter-spacing:.08em;color:#e8ddc9;opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
-#prompt.show{opacity:1}
-#subtitle{position:fixed;z-index:10;left:50%;bottom:clamp(64px,9vh,92px);transform:translateX(-50%);width:min(720px,82vw);text-align:center;font-family:Georgia,"Noto Serif SC",serif;font-size:clamp(14px,1.6vw,19px);letter-spacing:.08em;line-height:1.8;color:#f0e8d9;text-shadow:0 2px 16px #000;pointer-events:none}
-#hint{position:fixed;z-index:10;left:clamp(18px,4vw,54px);bottom:clamp(64px,9vh,92px);font-size:10px;line-height:1.9;letter-spacing:.08em;color:#9eaaa6;pointer-events:none}
-#loading{position:fixed;z-index:30;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#26363c,#0b1116 72%);transition:opacity .7s}
+#crosshair{position:fixed;z-index:11;left:50%;top:50%;width:8px;height:8px;border:1px solid rgba(244,232,210,.8);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(0,0,0,.8);pointer-events:none}
+#hint{position:fixed;z-index:12;left:clamp(18px,4vw,54px);bottom:clamp(58px,8vh,82px);font:9px/1.9 monospace;letter-spacing:.08em;color:#d0d4ce;text-shadow:0 2px 12px #000;pointer-events:none}
+#subtitle{position:fixed;z-index:12;left:50%;bottom:clamp(58px,8vh,82px);transform:translateX(-50%);width:min(680px,76vw);text-align:center;font:400 clamp(14px,1.55vw,19px)/1.8 Georgia,"Noto Serif SC",serif;letter-spacing:.07em;color:#f1eade;text-shadow:0 2px 18px #000;pointer-events:none}
+#credit{position:fixed;z-index:12;right:clamp(18px,4vw,54px);bottom:clamp(58px,8vh,82px);font:8px/1.8 monospace;color:rgba(222,224,214,.64);text-align:right;pointer-events:none}
+.hotspot{position:fixed;z-index:14;transform:translate(-50%,-50%);border:1px solid rgba(229,204,156,.86);background:rgba(7,13,17,.78);color:#f2e7d2;padding:8px 11px;font:10px/1.2 monospace;letter-spacing:.08em;white-space:nowrap;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 4px 22px #0008;transition:opacity .18s,transform .18s}
+.hotspot:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e3c58f;margin-right:8px;box-shadow:0 0 9px #e3c58f}
+.hotspot:hover,.hotspot:focus-visible{border-color:#f6e0b7;background:rgba(75,57,35,.9);transform:translate(-50%,-50%) scale(1.04);outline:none}
+#loading{position:fixed;z-index:40;inset:0;display:grid;place-items:center;background:#0b1116;transition:opacity .6s}
 #loading.hide{opacity:0;pointer-events:none}
-.loaderCard{text-align:center;width:min(440px,84vw)}
-.loaderKicker{font-size:10px;letter-spacing:.35em;color:var(--gold)}
-.loaderTitle{font-family:Georgia,"Noto Serif SC",serif;font-size:clamp(30px,5vw,48px);font-weight:400;letter-spacing:.18em;margin:20px 0 12px}
-.loaderText{font-size:12px;line-height:1.9;color:#aeb9b7}
-.loadTrack{height:2px;background:#39464a;margin:26px 0 12px;overflow:hidden}
-#loadBar{height:100%;width:4%;background:linear-gradient(90deg,#92744c,#e4c997);transition:width .35s}
-#loadState{font-size:10px;letter-spacing:.18em;color:#a5b0ad}
-#opening{position:fixed;z-index:25;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(4,9,12,.12),rgba(4,9,12,.72));transition:opacity .8s}
+.loaderCard{text-align:center;width:min(430px,84vw)}
+.loaderKicker{font:9px monospace;letter-spacing:.36em;color:var(--gold)}
+.loaderTitle{font:400 clamp(30px,5vw,48px) Georgia,"Noto Serif SC",serif;letter-spacing:.2em;margin:20px 0 12px}
+.loaderText{font-size:11px;line-height:1.9;color:#b7c0bc}
+.loadTrack{height:1px;background:#394349;margin:26px 0 12px;overflow:hidden}
+#loadBar{height:100%;width:4%;background:#d6bd91;transition:width .3s}
+#loadState{font:9px monospace;letter-spacing:.18em;color:#9da9a5}
+#opening{position:fixed;z-index:30;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(4,8,11,.08),rgba(4,8,11,.66));transition:opacity .8s}
 #opening.hide{opacity:0;pointer-events:none}
-.openCard{width:min(720px,88vw);text-align:center;padding:24px}
-.openKicker{font-size:10px;letter-spacing:.42em;color:#d5b77e}
-.openTitle{font-family:Georgia,"Noto Serif SC",serif;font-size:clamp(38px,7vw,76px);font-weight:400;letter-spacing:.18em;margin:18px 0 14px;text-shadow:0 8px 40px #000}
-.openDesc{font-size:13px;line-height:2;color:#c2cbc6;letter-spacing:.08em}
-.openMeta{margin:22px 0 30px;font-size:10px;letter-spacing:.2em;color:#899794}
-.primary{border:1px solid rgba(221,194,143,.8);background:linear-gradient(135deg,rgba(140,105,58,.58),rgba(56,52,42,.7));color:#f4e6c9;padding:14px 34px;font-size:11px;letter-spacing:.25em;cursor:pointer;transition:.2s}
-.primary:hover{background:rgba(171,132,75,.55);transform:translateY(-1px)}
-#modal{position:fixed;z-index:40;inset:0;display:none;place-items:center;background:rgba(2,6,9,.76);backdrop-filter:blur(12px)}
+.openCard{width:min(720px,88vw);text-align:center;padding:26px}
+.openKicker{font:9px monospace;letter-spacing:.42em;color:#d7bf94}
+.openTitle{font:400 clamp(40px,7vw,78px) Georgia,"Noto Serif SC",serif;letter-spacing:.2em;margin:18px 0 16px;text-shadow:0 8px 40px #000}
+.openDesc{font-size:12px;line-height:2.1;color:#d0d5cf;letter-spacing:.06em;text-shadow:0 2px 16px #000}
+.openMeta{margin:23px 0 28px;font:9px monospace;letter-spacing:.18em;color:#b5beb8}
+.primary{min-height:46px;border:1px solid rgba(225,201,158,.78);background:linear-gradient(135deg,rgba(113,86,51,.72),rgba(35,34,29,.86));color:#f5e8d0;padding:13px 32px;font-size:10px;letter-spacing:.24em;cursor:pointer;transition:.2s}
+.primary:hover{background:rgba(145,111,65,.82);transform:translateY(-1px)}
+#modal{position:fixed;z-index:50;inset:0;display:none;place-items:center;padding:18px;background:rgba(2,6,9,.76);backdrop-filter:blur(13px)}
 #modal.show{display:grid}
-.modalCard{width:min(460px,88vw);padding:30px;background:linear-gradient(145deg,rgba(31,43,47,.98),rgba(10,17,21,.98));border:1px solid rgba(220,194,144,.34);box-shadow:0 30px 100px #000}
-.modalEyebrow{font-size:10px;letter-spacing:.28em;color:var(--gold)}
-.modalTitle{font-family:Georgia,"Noto Serif SC",serif;font-weight:400;font-size:27px;letter-spacing:.12em;margin:12px 0}
-.modalBody{font-size:13px;line-height:1.9;color:#b9c3be}
+.modalCard{width:min(520px,92vw);max-height:88vh;overflow:auto;padding:28px;background:linear-gradient(145deg,rgba(29,40,43,.98),rgba(8,14,18,.99));border:1px solid rgba(220,194,144,.34);box-shadow:0 30px 100px #000}
+.modalEyebrow{font:9px monospace;letter-spacing:.28em;color:var(--gold)}
+.modalTitle{font:400 26px Georgia,"Noto Serif SC",serif;letter-spacing:.1em;margin:12px 0}
+.modalBody{font-size:12px;line-height:1.95;color:#c6cec7;white-space:pre-line}
+.evidence{position:relative;margin:20px auto;padding:20px 22px;width:min(360px,100%);min-height:156px;background:linear-gradient(135deg,#e4d7b9,#c7b894);color:#39382f;box-shadow:0 15px 38px #0008;transform:rotate(-1.2deg);font-family:Georgia,"Noto Serif SC",serif}
+.evidence:before{content:"";position:absolute;inset:8px;border:1px solid rgba(78,68,48,.5);pointer-events:none}
+.evidenceTop{display:flex;justify-content:space-between;font:9px monospace;letter-spacing:.14em;color:#615c4d}
+.evidenceMain{font-size:25px;letter-spacing:.16em;margin:16px 0 8px}
+.evidenceSub{font:11px/1.8 monospace;letter-spacing:.08em;color:#4e4b41}
+.evidenceStamp{position:absolute;right:24px;bottom:22px;border:2px solid rgba(139,58,44,.72);color:rgba(139,58,44,.85);padding:5px 8px;font:10px monospace;transform:rotate(-8deg)}
+.logSheet{margin:20px auto;padding:20px;width:min(380px,100%);background:#d8d2c0;color:#343a37;box-shadow:0 15px 38px #0008;font:11px/2 monospace}
+.logHead{font-weight:bold;letter-spacing:.12em;border-bottom:1px solid #78817b;padding-bottom:8px;margin-bottom:10px}
+.logLine{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #a6a99e;padding:4px 0}
+.logAlert{color:#8d392e;font-weight:bold}
 #codeInput{width:100%;margin:18px 0 12px;padding:14px;background:#10191e;border:1px solid #63706e;color:#f2e4c8;font-size:24px;letter-spacing:.5em;text-align:center;outline:none}
-.modalActions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-.secondary{border:1px solid rgba(205,213,205,.25);background:transparent;color:#c6d0cb;padding:12px 18px;font-size:11px;letter-spacing:.14em;cursor:pointer}
-.choice{display:block;width:100%;text-align:left;margin-top:10px;padding:15px 16px;border:1px solid rgba(220,194,144,.25);background:rgba(255,255,255,.035);color:#e7e0d2;cursor:pointer}
-.choice b{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
-.choice small{font-size:11px;color:#9eaaa6}
-#toast{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(440px,84vw);padding:18px 24px;background:rgba(8,14,17,.92);border:1px solid rgba(216,190,142,.3);font-family:Georgia,"Noto Serif SC",serif;font-size:16px;line-height:1.8;text-align:center;color:#eee2ca;opacity:0;pointer-events:none;transition:opacity .25s}
+#codeInput:focus{border-color:#d6bd91}
+.modalActions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.secondary{min-height:44px;border:1px solid rgba(205,213,205,.25);background:transparent;color:#c6d0cb;padding:11px 18px;font-size:10px;letter-spacing:.14em;cursor:pointer}
+.choice{display:block;width:100%;text-align:left;margin-top:10px;padding:15px 16px;border:1px solid rgba(220,194,144,.3);background:rgba(255,255,255,.035);color:#e7e0d2;cursor:pointer}
+.choice b{display:block;font-size:12px;font-weight:500;margin-bottom:5px}
+.choice small{font-size:10px;color:#aeb8b2;line-height:1.7}
+#toast{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(440px,84vw);padding:17px 22px;background:rgba(8,14,17,.94);border:1px solid rgba(216,190,142,.34);font:15px/1.8 Georgia,"Noto Serif SC",serif;text-align:center;color:#eee2ca;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
-#touch{display:none;position:fixed;z-index:14;left:20px;bottom:74px;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px;opacity:.8}
-.touchKey{border:1px solid rgba(230,220,197,.3);background:rgba(8,14,17,.5);color:#eee;font-size:15px;touch-action:none}
-#touchInteract{display:none;position:fixed;z-index:14;right:20px;bottom:88px;border:1px solid rgba(220,194,144,.55);background:rgba(8,14,17,.65);color:#f2e4c8;padding:15px 19px;letter-spacing:.12em}
-#assetCredit{position:fixed;z-index:10;right:clamp(18px,4vw,54px);bottom:clamp(62px,8vh,86px);font-size:9px;color:rgba(191,201,194,.45);text-align:right;pointer-events:none}
-@media(max-width:760px){#mission{top:100px}#rolebar{top:100px;right:16px}.role{padding:8px 9px;font-size:10px}#clueStatus{top:145px;right:16px;font-size:9px}#hint{display:none}#touch{display:grid}#touchInteract{display:block}#assetCredit{display:none}#subtitle{bottom:50px;width:88vw}#prompt{bottom:105px}}
+#transition{position:fixed;z-index:25;inset:0;background:#05090c;opacity:0;pointer-events:none;transition:opacity .32s}
+#transition.show{opacity:1}
+#errorNote{display:none;margin-top:15px;color:#e2b5a8;font-size:11px;line-height:1.7}
+@media(max-width:760px){
+ #topbar{top:44px;left:16px;right:16px}.brand b{font-size:13px}
+ #mission{top:96px;left:16px;max-width:58vw}.eyebrow{font-size:8px}#missionTitle{font-size:20px}#missionText{font-size:10px}
+ #rolebar{top:96px;right:14px;gap:4px}.role{padding:8px 9px;min-height:38px;font-size:9px}
+ #clueStatus{top:140px;right:14px;font-size:8px}#clueStatus span{margin-left:7px}
+ #hint{left:16px;bottom:47px;font-size:8px;max-width:48vw}
+ #subtitle{bottom:48px;width:86vw;font-size:13px}
+ #credit{display:none}.hotspot{font-size:9px;padding:9px 10px}
+ .openDesc{font-size:11px}.openMeta{font-size:8px;line-height:1.8}
+ .modalCard{padding:22px 18px}.modalTitle{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="stage"></div><div id="vignette"></div><div id="grain"></div><div id="bars"></div>
+<div id="stage"></div>
+<canvas id="rain"></canvas>
+<div id="grade"></div><div id="grain"></div>
+<div id="barTop" class="bar"></div><div id="barBottom" class="bar"></div>
 <header id="topbar"><div class="brand">BLOOM TOGETHER <b>双城成行</b></div><div id="chapter">INTERACTIVE CINEMA<br>ACT I · THE LAST TRAIN</div></header>
-<section id="mission"><div class="eyebrow">当前章节 · 雨夜终点站</div><h2 id="missionTitle">寻找遗失的车票</h2><div id="missionText">站台广播在 23:17 戛然而止。有人把一只旧行李箱留在了候车区。</div></section>
-<div id="rolebar"><button class="role active" id="roleA">顾屿 · A视角</button><button class="role" id="roleB">林澄 · B视角</button></div>
-<div id="clueStatus"><span id="clueAStatus">A线索：未取得</span><span id="clueBStatus">B线索：未取得</span></div>
-<div id="crosshair"></div><div id="prompt">E · 检查</div>
-<div id="subtitle">“如果你也听见了那段广播，就不要上最后一班车。”</div>
-<div id="hint">W A S D 移动　·　鼠标环视　·　E 调查　·　1 / 2 切换视角<br>ESC 释放鼠标</div>
-<div id="assetCredit">3D实时场景 · PBR材质 · HDR环境光 · 实时雨效<br>CC0模型资产：Mint · 环境纹理：Poly Haven</div>
-<div id="touch"><button class="touchKey" data-key="w" style="grid-column:2;grid-row:1">↑</button><button class="touchKey" data-key="a" style="grid-column:1;grid-row:2">←</button><button class="touchKey" data-key="s" style="grid-column:2;grid-row:2">↓</button><button class="touchKey" data-key="d" style="grid-column:3;grid-row:2">→</button></div>
-<button id="touchInteract">调查 / 交互</button>
-<div id="loading"><div class="loaderCard"><div class="loaderKicker">A TWO-PLAYER INTERACTIVE FILM</div><div class="loaderTitle">双城成行</div><div class="loaderText">正在准备雨夜车站、列车与环境材质。<br>首次加载外部模型可能需要一点时间。</div><div class="loadTrack"><div id="loadBar"></div></div><div id="loadState">INITIALIZING CINEMATIC WORLD · 04%</div></div></div>
-<div id="opening"><div class="openCard"><div class="openKicker">ACT I · THE LAST TRAIN</div><h1 class="openTitle">雨夜终点站</h1><div class="openDesc">23:17，临川站。<br>末班列车已经停靠，但站台上有两份互相矛盾的记录。<br>顾屿找到车票，林澄发现广播日志——只有把两条线索拼在一起，才能打开那只行李箱。</div><div class="openMeta">第一人称 3D · 双视角协作样片 · 键盘 / 鼠标</div><button class="primary" id="startBtn">进入故事</button></div></div>
-<div id="modal"><div class="modalCard"><div class="modalEyebrow" id="modalEyebrow">CASE FILE · 23:17</div><h3 class="modalTitle" id="modalTitle">行李箱密码</h3><div class="modalBody" id="modalBody">两个人分别找到的数字，才是完整密码。</div><div id="codeArea"><input id="codeInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="— — — —"></div><div id="choiceArea" style="display:none"></div><div class="modalActions"><button class="secondary" id="modalClose">返回现场</button><button class="primary" id="modalSubmit">确认</button></div></div></div>
-<div id="toast"></div>
+<section id="mission"><div class="eyebrow" id="missionEyebrow">顾屿视角 · 站外广场</div><h2 id="missionTitle">找到那张车票</h2><div id="missionText">雨水冲淡了站牌上的字。电话亭里留着一张被撕开的末班车票。</div></section>
+<div id="rolebar"><button class="role active" id="roleA" type="button">顾屿 · A视角</button><button class="role" id="roleB" type="button">林澄 · B视角</button></div>
+<div id="clueStatus" aria-live="polite"><span id="clueAStatus">A线索：未取得</span><span id="clueBStatus">B线索：未取得</span></div>
+<div id="crosshair"></div>
+<div id="hint">拖动 / 滑动环视　·　点击发光线索或按 E 调查<br>切换顾屿 / 林澄，查看两条不同视角</div>
+<div id="subtitle">“车站的钟停在 23:17。可我明明听见，列车还没有进站。”</div>
+<div id="credit">真实全景环境：Poly Haven · CC0<br>网页电影化视觉样片 · 非最终 UE5 成品</div>
+<div id="loading"><div class="loaderCard"><div class="loaderKicker">A TWO-PROTAGONIST INTERACTIVE FILM</div><div class="loaderTitle">双城成行</div><div class="loaderText">正在载入真实车站全景与雨夜环境。<br>首次加载需要一点时间，请稍候。</div><div class="loadTrack"><div id="loadBar"></div></div><div id="loadState">LOADING PHOTOGRAPHIC ENVIRONMENT · 08%</div><div id="errorNote"></div></div></div>
+<div id="opening"><div class="openCard"><div class="openKicker">ACT I · THE LAST TRAIN</div><h1 class="openTitle">雨夜终点站</h1><div class="openDesc">23:17，临川站。<br>顾屿站在雨里的站外广场，手中只有半张车票。<br>林澄在站内调出一段被删除的广播记录。<br><br>他们身处同一场夜晚，却看见了不同的真相。<br>只有把两条线索拼在一起，才能打开那只行李箱。</div><div class="openMeta">360°真实全景 · 第一视角探索 · 双主角双线索协作样片</div><button class="primary" id="startBtn" type="button">进入故事</button></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalCard"><div class="modalEyebrow" id="modalEyebrow">CASE FILE · 23:17</div><h3 class="modalTitle" id="modalTitle">现场线索</h3><div class="modalBody" id="modalBody"></div><div id="evidenceArea"></div><div id="codeArea" style="display:none"><input id="codeInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="— — — —" aria-label="四位密码"></div><div id="choiceArea" style="display:none"></div><div class="modalActions"><button class="secondary" id="modalClose" type="button">返回现场</button><button class="primary" id="modalSubmit" type="button">收下线索</button></div></div></div>
+<div id="transition"></div><div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage');
-const lowPower=innerWidth<760||(navigator.hardwareConcurrency||8)<=4;
-let renderer,composer,filmPass,pmrem,environmentReady=false;
+const lowPower=innerWidth<760 || (navigator.hardwareConcurrency||8)<=4;
+const renderer=new THREE.WebGLRenderer({antialias:!lowPower,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?1.25:1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.96;
+stage.appendChild(renderer.domElement);
+
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x27353a);
-scene.fog=new THREE.FogExp2(0x27353a,0.0095);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.08,220);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);
 camera.rotation.order='YXZ';
+camera.position.set(0,0,0);
 const clock=new THREE.Clock();
-const loader=new GLTFLoader();
-const textureLoader=new THREE.TextureLoader();
 const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2(0,0);
-const world=new THREE.Group();scene.add(world);
-const interactive=[];
-const keys={};
-let currentHit=null,started=false,locked=false,activeRole='A',introTime=0,ending=false,toastTimer=0,startTime=0;
-const state={clueA:false,clueB:false,caseOpen:false,branch:null};
-const players={A:{position:new THREE.Vector3(-2.6,1.68,12.8),yaw:0,pitch:0},B:{position:new THREE.Vector3(2.6,1.68,12.8),yaw:0,pitch:0}};
-const mats={};
-const loadProgress=(pct,label)=>{$('loadBar').style.width=pct+'%';$('loadState').textContent=label;};
-function mat(color,roughness=.6,metalness=0,extra={}){return new THREE.MeshPhysicalMaterial({color,roughness,metalness,...extra});}
-function addBox(parent,w,h,d,material,x,y,z,rx=0,ry=0,rz=0){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+const pointer=new THREE.Vector2();
+const rgbeLoader=new RGBELoader();
+const state={clueA:false,clueB:false,caseOpen:false,ending:null};
+const roles={
+ A:{id:'A',name:'顾屿',scene:'vignaioli_night',yaw:.06,pitch:-.08,eyebrow:'顾屿视角 · 站外广场',title:'找到那张车票',text:'雨水冲淡了站牌上的字。电话亭里留着一张被撕开的末班车票。',subtitle:'“车站的钟停在 23:17。可我明明听见，列车还没有进站。”',hotspotYaw:.04},
+ B:{id:'B',name:'林澄',scene:'dresden_station_night',yaw:-.1,pitch:-.05,eyebrow:'林澄视角 · 站台 03',title:'调出广播记录',text:'末班车已经停靠。站内系统却多出一条没有署名的广播记录。',subtitle:'“记录里只有六名乘客，可我听见了七个人的脚步声。”',hotspotYaw:-.12}
+};
+let activeRole='A',started=false,modalMode=null,currentHotspots=[],panoTexture=null,toastTimer=0,dragging=false,lastX=0,lastY=0,dragDistance=0,yaw=roles.A.yaw,pitch=roles.A.pitch;
+const loaded={};
+const hotspots=[];
+const rainCanvas=$('rain');
+const rainCtx=rainCanvas.getContext('2d');
+let rainDrops=[];
+const setLoad=(n,label)=>{$('loadBar').style.width=n+'%';$('loadState').textContent=label;};
+
+function resizeRain(){
+ rainCanvas.width=Math.max(1,Math.floor(innerWidth*(devicePixelRatio||1)));
+ rainCanvas.height=Math.max(1,Math.floor(innerHeight*(devicePixelRatio||1)));
+ rainCanvas.style.width=innerWidth+'px';rainCanvas.style.height=innerHeight+'px';
+ rainDrops=Array.from({length:lowPower?55:105},()=>({x:Math.random()*rainCanvas.width,y:Math.random()*rainCanvas.height,l:7+Math.random()*15,s:5+Math.random()*9,a:.07+Math.random()*.16}));
 }
-function addCylinder(parent,r1,r2,h,material,x,y,z,segments=24){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
-}
-function addLight(color,intensity,distance,x,y,z,decay=2){
- const l=new THREE.PointLight(color,intensity,distance,decay);l.position.set(x,y,z);l.castShadow=false;scene.add(l);return l;
-}
-function canvasTexture(draw,w=1024,h=512){
- const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer?renderer.capabilities.getMaxAnisotropy():4);return t;
-}
-function makeSign(title,sub,bright=false){
- return canvasTexture((ctx,w,h)=>{
-  ctx.fillStyle=bright?'#18282d':'#10191e';ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle=bright?'#b7a17c':'#6e7c78';ctx.lineWidth=5;ctx.strokeRect(14,14,w-28,h-28);
-  ctx.fillStyle=bright?'#e9d8b8':'#d6c49f';ctx.font='bold 94px sans-serif';ctx.textAlign='center';ctx.fillText(title,w/2,205);
-  ctx.fillStyle='#9faeaa';ctx.font='34px sans-serif';ctx.fillText(sub,w/2,290);
- },1024,512);
-}
-function addLabel(parent,text,sub,pos,scale=1){
- const texture=makeSign(text,sub,true);
- const mesh=new THREE.Mesh(new THREE.PlaneGeometry(5.8*scale,2.25*scale),new THREE.MeshBasicMaterial({map:texture,transparent:false}));
- mesh.position.copy(pos);parent.add(mesh);return mesh;
-}
-function buildStation(){
- mats.concrete=mat(0x777d79,.8,.04);
- mats.steel=mat(0x34464b,.32,.72);
- mats.darkSteel=mat(0x17262c,.38,.7);
- mats.glass=mat(0x78959a,.12,.38,{transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
- mats.trim=mat(0x9a8c74,.48,.42);
- mats.warm=mat(0xc7a878,.34,.28,{emissive:0x5b3b18,emissiveIntensity:.22});
- mats.wood=mat(0x493d31,.5,.08);
- mats.black=mat(0x10181b,.36,.3);
- const floor=addBox(world,34,.38,90,mats.concrete,0,-.22,-10);
- floor.material=mat(0x454f50,.22,.28,{clearcoat:.82,clearcoatRoughness:.12});
- const wallMat=mat(0x59666a,.72,.18);
- const outsideMat=mat(0x152329,.86,.05);
- addBox(world,34,1.1,90,wallMat,0,8.8,-10);
- addBox(world,.5,9,90,wallMat,-17,4.1,-10);
- addBox(world,.5,9,90,wallMat,17,4.1,-10);
- addBox(world,34,1,1,wallMat,0,4.5,-54);
- // Repeated monumental columns, bases and capitals.
- for(let z=27;z>=-42;z-=11.5){
-  for(const x of [-14.7,14.7]){
-   addCylinder(world,.48,.58,8.4,mats.darkSteel,x,4.05,z,32);
-   addCylinder(world,.78,.78,.32,mats.trim,x,.18,z,32);
-   addCylinder(world,.72,.5,.26,mats.steel,x,8.28,z,32);
-   addCylinder(world,.57,.57,.18,mats.trim,x,8.5,z,32);
-   for(let a=0;a<8;a++){
-    const angle=a*Math.PI/4;
-    const rib=addCylinder(world,.035,.035,7.55,mats.trim,x+Math.cos(angle)*.49,4.15,z+Math.sin(angle)*.49,8);
-   }
-  }
+resizeRain();
+
+function drawRain(){
+ rainCtx.clearRect(0,0,rainCanvas.width,rainCanvas.height);
+ if(activeRole!=='A'||!started)return;
+ const dpr=devicePixelRatio||1;
+ rainCtx.strokeStyle='rgba(202,218,221,.42)';rainCtx.lineWidth=Math.max(1,dpr*.7);
+ for(const d of rainDrops){
+  rainCtx.globalAlpha=d.a;rainCtx.beginPath();rainCtx.moveTo(d.x,d.y);rainCtx.lineTo(d.x-2*dpr,d.y+d.l*dpr);rainCtx.stroke();
+  d.x-=.8*d.s*dpr;d.y+=d.s*dpr;
+  if(d.y>rainCanvas.height+20){d.y=-20;d.x=Math.random()*rainCanvas.width;}
+  if(d.x<-20)d.x=rainCanvas.width+20;
  }
- // Arched roof ribs and segmented glass panels: curved architecture, not box scenery.
- for(let z=27;z>=-42;z-=5.75){
-  const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-15,8.3,z),new THREE.Vector3(0,14.1,z),new THREE.Vector3(15,8.3,z));
-  const arch=new THREE.Mesh(new THREE.TubeGeometry(curve,72,.16,12,false),mats.steel);arch.castShadow=true;world.add(arch);
-  for(let x=-13.8;x<=13.8;x+=2.3){
-   const xx=x/15,yy=8.3+5.8*Math.sqrt(Math.max(.04,1-xx*xx));
-   const slope=-5.8*xx/(15*Math.sqrt(Math.max(.04,1-xx*xx)));
-   const pane=addBox(world,2.18,.075,5.5,mats.glass,x,yy,z,0,0,Math.atan(slope));
-   pane.castShadow=false;
-   addBox(world,.055,.09,5.52,mats.darkSteel,x-1.12,yy,z,0,0,Math.atan(slope));
-  }
-  for(const x of [-14.7,0,14.7]){
-   addCylinder(world,.095,.095,30,mats.steel,x,10.1,z,12).rotation.x=Math.PI/2;
-  }
- }
- // Longitudinal girders and side window mullions.
- for(const x of [-14.7,-10,0,10,14.7]){
-  addBox(world,.16,.2,82,mats.steel,x,8.55,-10);
- }
- for(const side of [-1,1]){
-  for(let z=22;z>=-42;z-=5.75){
-   addBox(world,.09,5.9,.12,mats.steel,side*16.68,4.7,z);
-   const windowPane=addBox(world,.045,5.6,5.55,mats.glass,side*16.72,4.8,z);
-   windowPane.castShadow=false;
-  }
-  addBox(world,.25,.22,82,mats.trim,side*16.65,1.05,-10);
- }
- // Platform edge, rail bed and two steel rails.
- addBox(world,7,.12,84,mat(0x252f32,.92,.02),5.2,-.02,-10);
- addBox(world,.22,.18,82,mat(0x9a8e73,.52,.55),4.35,.08,-10);
- addBox(world,.22,.18,82,mat(0x9a8e73,.52,.55),6.05,.08,-10);
- const sleeperMat=mat(0x3c3832,.82,.04);
- for(let z=30;z>-51;z-=1.25)addBox(world,2.5,.12,.24,sleeperMat,5.2,-.04,z);
- addBox(world,.22,.18,82,mat(0xc8a95f,.55,.1),1.95,.02,-10);
- // Puddles: clear-coated, broken-up reflective patches.
- const puddleMat=mat(0x33464b,.1,.52,{transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.06});
- for(let i=0;i<18;i++){
-  const p=new THREE.Mesh(new THREE.CircleGeometry(.45+Math.random()*1.25,32),puddleMat);
-  p.rotation.x=-Math.PI/2;p.position.set(-12+Math.random()*27,-.015,-42+Math.random()*70);p.scale.y=.35+Math.random()*.45;world.add(p);
- }
- // Benches, lamp housings and platform props.
- for(let z=13;z>=-34;z-=14){
-  const bench=new THREE.Group();world.add(bench);bench.position.set(-5.2,0,z);
-  addBox(bench,3.2,.18,.58,mats.wood,0,.62,0);
-  for(const x of [-1.25,1.25]){
-   addBox(bench,.14,.65,.16,mats.darkSteel,x,.32,0);
-   addBox(bench,.14,.55,.16,mats.darkSteel,x,.98,-.2);
-  }
-  addBox(bench,3.2,.13,.15,mats.wood,0,1.05,-.2);
-  for(let x=-1.35;x<=1.35;x+=.45)addBox(bench,.025,.48,.56,mat(0x695847,.62,.05),x,.84,0);
- }
- for(let z=23;z>=-38;z-=15){
-  addBox(world,.45,.25,.45,mats.darkSteel,-11,.16,z);
-  addCylinder(world,.11,.11,4.5,mats.steel,-11,2.45,z,16);
-  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.35,.22,.22,24),mats.warm);shade.position.set(-11,4.7,z);world.add(shade);
-  addLight(0xffd6a0,18,16,-11,4.45,z,2);
-  const glow=new THREE.Mesh(new THREE.ConeGeometry(2.5,7,24,1,true),new THREE.MeshBasicMaterial({color:0xffd4a0,transparent:true,opacity:.028,side:THREE.DoubleSide,depthWrite:false}));
-  glow.position.set(-11,1.3,z);world.add(glow);
- }
- // Information signs and clock.
- const sign=addLabel(world,'临 川 站','LINCHUAN CENTRAL  ·  PLATFORM 03',new THREE.Vector3(0,6.6,-42),1.15);
- sign.rotation.y=0;
- const clockFace=canvasTexture((ctx,w,h)=>{
-  ctx.fillStyle='#11191d';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#b79c70';ctx.lineWidth=15;ctx.strokeRect(12,12,w-24,h-24);
-  ctx.fillStyle='#f0dfbd';ctx.textAlign='center';ctx.font='bold 180px Georgia';ctx.fillText('23:17',w/2,260);
-  ctx.fillStyle='#93a19d';ctx.font='34px sans-serif';ctx.fillText('LAST DEPARTURE',w/2,340);
- });
- const clockMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshBasicMaterial({map:clockFace}));clockMesh.position.set(0,4.4,-43.35);world.add(clockMesh);
- // A digital departure board on the left wall: B-role clue.
- const boardTexture=canvasTexture((ctx,w,h)=>{
-  ctx.fillStyle='#101b20';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#8e8061';ctx.lineWidth=8;ctx.strokeRect(10,10,w-20,h-20);
-  ctx.fillStyle='#d7bd89';ctx.font='bold 54px sans-serif';ctx.fillText('临川站 · 末班车记录',48,90);
-  ctx.fillStyle='#a9c2bb';ctx.font='38px monospace';ctx.fillText('23:17  /  PLATFORM 03',48,178);
-  ctx.fillStyle='#e2d5b8';ctx.font='bold 66px monospace';ctx.fillText('ARCHIVE KEY : 17',48,300);
-  ctx.fillStyle='#82918c';ctx.font='28px sans-serif';ctx.fillText('SERVICE LOG  ·  23:17',48,380);
- },1200,460);
- const board=new THREE.Mesh(new THREE.PlaneGeometry(5.4,2.1),new THREE.MeshBasicMaterial({map:boardTexture}));
- board.position.set(-16.35,3.25,-19);board.rotation.y=Math.PI/2;world.add(board);board.userData.kind='board';interactive.push(board);
- // Case and ticket on a bench.
- const caseGroup=new THREE.Group();caseGroup.position.set(-1.8,.22,-10.2);world.add(caseGroup);
- const caseBody=addBox(caseGroup,1.35,.72,.82,mat(0x343a3b,.36,.52),0,.45,0);
- addBox(caseGroup,1.38,.1,.85,mat(0x6e6657,.34,.64),0,.84,0);
- addBox(caseGroup,.22,.1,.08,mats.warm,0,.51,.43);
- const lock=addBox(caseGroup,.24,.25,.09,mat(0x9a8157,.26,.7),0,.53,.48);
- lock.userData.kind='case';interactive.push(lock);
- const ticketTexture=canvasTexture((ctx,w,h)=>{
-  ctx.fillStyle='#d6c8a8';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#786c56';ctx.lineWidth=12;ctx.strokeRect(12,12,w-24,h-24);
-  ctx.fillStyle='#4c4a42';ctx.font='bold 62px serif';ctx.fillText('临 川 站',54,100);
-  ctx.font='36px monospace';ctx.fillText('COACH 23',54,185);
-  ctx.font='28px monospace';ctx.fillText('SEAT  07  /  ONE WAY',54,255);
-  ctx.font='22px sans-serif';ctx.fillText('KEEP THIS HALF. DO NOT BOARD.',54,330);
- });
- const ticket=new THREE.Mesh(new THREE.PlaneGeometry(.8,.48),new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide}));
- ticket.rotation.x=-Math.PI/2;ticket.position.set(-5.2,.82,12.8);world.add(ticket);ticket.userData.kind='ticket';interactive.push(ticket);
- // A brass floor marker and small evidence light.
- const marker=new THREE.Mesh(new THREE.RingGeometry(.48,.55,48),new THREE.MeshBasicMaterial({color:0xd5b37b,transparent:true,opacity:.72,side:THREE.DoubleSide}));
- marker.rotation.x=-Math.PI/2;marker.position.set(-5.2,.045,12.8);world.add(marker);
- const marker2=marker.clone();marker2.position.set(-16.2,3.25,-19);marker2.rotation.set(0,Math.PI/2,0);marker2.scale.set(1.6,1.6,1.6);world.add(marker2);
- return {board,ticket,caseBody,caseLock:lock,trainRoot:null,marker,marker2};
+ rainCtx.globalAlpha=1;
 }
-const built=buildStation();
-function createTrainFallback(){
- const g=new THREE.Group();
- const body=mat(0xd6d8d3,.22,.38,{clearcoat:.85});
- const stripe=mat(0x9a2630,.28,.4);
- const glass=mat(0x14252b,.12,.6,{clearcoat:1});
- const shell=new THREE.Mesh(new THREE.CapsuleGeometry(1.12,10.8,8,24),body);shell.rotation.x=Math.PI/2;shell.position.y=1.75;g.add(shell);
- const belt=new THREE.Mesh(new THREE.BoxGeometry(2.1,.32,11.5),stripe);belt.position.set(0,1.3,0);g.add(belt);
- for(let z=-5;z<=5;z+=2.5){
-  const win=new THREE.Mesh(new THREE.BoxGeometry(2.08,.65,1.65),glass);win.position.set(0,2.2,z);g.add(win);
+
+function setCamera(){
+ camera.rotation.set(pitch,yaw,0,'YXZ');
+}
+
+function makeHotspot(id,label,role,yawAngle,pitchAngle){
+ const group=new THREE.Group();
+ const radius=9;
+ group.position.set(Math.sin(yawAngle)*Math.cos(pitchAngle)*radius,Math.sin(pitchAngle)*radius,-Math.cos(yawAngle)*Math.cos(pitchAngle)*radius);
+ group.lookAt(0,0,0);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.13,.19,48),new THREE.MeshBasicMaterial({color:0xe5c995,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));
+ group.add(ring);
+ const dot=new THREE.Mesh(new THREE.CircleGeometry(.035,24),new THREE.MeshBasicMaterial({color:0xffe8c0,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));
+ dot.position.z=.006;group.add(dot);
+ scene.add(group);
+ const button=document.createElement('button');
+ button.type='button';button.className='hotspot';button.textContent=label;button.setAttribute('aria-label',label);
+ button.addEventListener('click',()=>activateHotspot(id));
+ document.body.appendChild(button);
+ const item={id,label,role,group,ring,button,baseScale:1};
+ hotspots.push(item);
+ return item;
+}
+
+const ticketHotspot=makeHotspot('ticket','检查车票','A',roles.A.hotspotYaw,-.12);
+const logHotspot=makeHotspot('log','读取广播记录','B',roles.B.hotspotYaw,-.1);
+const caseHotspot=makeHotspot('case','检查行李箱','both',0,-.22);
+
+function updateHotspots(time){
+ for(const h of hotspots){
+  const visible=(h.role==='both'?state.clueA&&state.clueB&&!state.caseOpen:h.role===activeRole&&!(h.id==='ticket'&&state.clueA)&&!(h.id==='log'&&state.clueB)) && started && !modalMode;
+  h.button.style.display=visible?'block':'none';
+  h.group.visible=visible;
+  if(!visible)continue;
+  const p=h.group.position.clone().project(camera);
+  const inView=p.z<1&&p.z>-1&&Math.abs(p.x)<1.12&&Math.abs(p.y)<1.12;
+  if(!inView){h.button.style.display='none';continue;}
+  h.button.style.left=((p.x*.5+.5)*innerWidth)+'px';
+  h.button.style.top=((-p.y*.5+.5)*innerHeight)+'px';
+  h.ring.material.opacity=.72+.2*Math.sin(time*2.2);
+  const s=1+.07*Math.sin(time*2.2);h.group.scale.setScalar(s);
  }
- for(let z of [-4.8,4.8]){
-  for(let x of [-.72,.72]){
-   const wheel=addCylinder(g,.38,.38,.18,mat(0x11191b,.7,.5),x,.38,z,24);wheel.rotation.z=Math.PI/2;
-  }
- }
- return g;
 }
-async function loadGLB(url,label){
- try{const gltf=await loader.loadAsync(url);return gltf.scene;}
- catch(e){console.warn('Asset unavailable: '+label,e);return null;}
+
+function showToast(text){
+ $('toast').textContent=text;$('toast').classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100);
 }
-async function loadModels(){
- const [train,male,female]=await Promise.all([
-  loadGLB('https://cdn.mint.gg/owned-artifacts/55725d94a91f02cb6642410010fa591383c7eb1a2e7ae5e42381a1ba68e51e8b','passenger train'),
-  loadGLB('https://cdn.mint.gg/owned-artifacts/66a66d41a30b6a5bd779dc4ee29fdd227531e837ae01ad8a8e3ba9b9f8fb3c6b','male character'),
-  loadGLB('https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc','female character')
- ]);
- const trainRoot=new THREE.Group();trainRoot.position.set(5.25,.06,-28);world.add(trainRoot);built.trainRoot=trainRoot;
- const model=train||createTrainFallback();
- if(train){
-  const b=new THREE.Box3().setFromObject(model),size=b.getSize(new THREE.Vector3());
-  const scale=13.5/Math.max(size.z,size.x);model.scale.setScalar(scale);
-  const scaled=new THREE.Box3().setFromObject(model);
-  model.position.y-=scaled.min.y;
-  model.position.z-=scaled.getCenter(new THREE.Vector3()).z;
- }
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=1.05;}}});
- trainRoot.add(model);
- // Subtle, static human silhouettes are background actors; the player remains first-person.
- function addActor(asset,x,z,rot){
-  if(!asset)return;
-  const root=new THREE.Group();root.position.set(x,0,z);root.rotation.y=rot;scene.add(root);
-  asset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.envMapIntensity=1.1;}});
-  root.add(asset);return root;
- }
- addActor(male,1.3, -8.5,Math.PI*.78);
- addActor(female,-8.1,-14.8,-Math.PI*.28);
-}
-function loadTextures(){
- const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_01/concrete_floor_01_';
- const names=['diff_2k.jpg','nor_gl_2k.jpg','rough_2k.jpg'];
- Promise.all(names.map(n=>textureLoader.loadAsync(base+n))).then(([diff,norm,rough])=>{
-  for(const t of [diff,norm,rough]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(18,44);t.anisotropy=Math.min(12,renderer.capabilities.getMaxAnisotropy());}
-  diff.colorSpace=THREE.SRGBColorSpace;
-  const floor=world.children.find(o=>o.isMesh&&o.geometry.type==='BoxGeometry'&&o.position.y===-.22);
-  if(floor){floor.material.map=diff;floor.material.normalMap=norm;floor.material.normalScale.set(.42,.42);floor.material.roughnessMap=rough;floor.material.needsUpdate=true;}
-  console.info('PBR concrete textures loaded.');
- }).catch(e=>console.warn('PBR texture fallback retained.',e));
-}
-function loadHDR(){
- new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/zwinger_night_2k.hdr',hdr=>{
-  pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
-  const env=pmrem.fromEquirectangular(hdr).texture;
-  scene.environment=env;scene.environmentIntensity=.62;hdr.dispose();environmentReady=true;
- },undefined,e=>console.warn('HDR environment fallback retained.',e));
-}
-function buildRain(){
- const count=lowPower?520:1150;
- const positions=new Float32Array(count*6),velocities=new Float32Array(count);
- for(let i=0;i<count;i++){
-  const x=-18+Math.random()*36,y=Math.random()*16+1,z=-48+Math.random()*78;
-  positions[i*6]=x;positions[i*6+1]=y;positions[i*6+2]=z;
-  positions[i*6+3]=x-.035;positions[i*6+4]=y-.48;positions[i*6+5]=z;
-  velocities[i]=8+Math.random()*8;
- }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9c9ca,transparent:true,opacity:.25,depthWrite:false}));
- scene.add(rain);
- return {rain,velocities,count};
-}
-const rain=buildRain();
-function createComposer(){
- composer=new EffectComposer(renderer);
- composer.addPass(new RenderPass(scene,camera));
- const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),lowPower?.12:.19,.28,.91);
- composer.addPass(bloom);
- const filmShader={
-  uniforms:{tDiffuse:{value:null},time:{value:0},grain:{value:lowPower?.012:.022},vignette:{value:.22}},
-  vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform sampler2D tDiffuse;uniform float time;uniform float grain;uniform float vignette;varying vec2 vUv;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);float n=hash(vUv*vec2(1920.0,1080.0)+time)-.5;c.rgb+=n*grain;float d=distance(vUv,vec2(.5));c.rgb*=1.0-vignette*smoothstep(.25,.78,d);gl_FragColor=c;}'
- };
- filmPass=new ShaderPass(filmShader);composer.addPass(filmPass);composer.addPass(new OutputPass());
-}
-function setupRenderer(){
- try{
-  renderer=new THREE.WebGLRenderer({antialias:!lowPower,alpha:false,powerPreference:'high-performance'});
- }catch(e){
-  $('loadState').textContent='WEBGL NOT AVAILABLE · 请启用浏览器硬件加速';
-  $('loading').querySelector('.loaderText').textContent='当前浏览器未能创建 WebGL 画布。请使用最新版 Chrome / Edge，并开启硬件加速。';
-  throw e;
- }
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?1.2:1.8));
- renderer.setSize(innerWidth,innerHeight);
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.12;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- stage.appendChild(renderer.domElement);
- const hemi=new THREE.HemisphereLight(0xc4d8dd,0x30383a,1.45);scene.add(hemi);
- const moon=new THREE.DirectionalLight(0xb8d0dc,2.15);moon.position.set(-9,16,12);moon.castShadow=true;moon.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);moon.shadow.camera.left=-24;moon.shadow.camera.right=24;moon.shadow.camera.top=24;moon.shadow.camera.bottom=-24;moon.shadow.bias=-.00015;scene.add(moon);
- const warmFill=new THREE.DirectionalLight(0xffd9aa,.72);warmFill.position.set(8,9,-22);scene.add(warmFill);
- addLight(0xffd5a0,26,32,-2,7,-18,2);
- addLight(0xffd1a0,20,28,11,6,-34,2);
- createComposer();
-}
-setupRenderer();
-loadProgress(22,'BUILDING ARCHITECTURE · PBR SURFACES');
-loadTextures();loadHDR();
-const modelPromise=loadModels().then(()=>loadProgress(78,'TRAIN & PROTAGONIST ASSETS READY')).catch(e=>console.warn(e));
-const subtitleLines=[
- '“如果你也听见了那段广播，就不要上最后一班车。”',
- '顾屿在长椅上发现半张车票。票根上写着：23号储物柜。',
- '林澄在站台档案屏里发现另一条记录：归档密钥 17。',
- '两份记录互相补全。那只行李箱里，究竟藏着谁的秘密？'
-];
-let subtitleIndex=0,subtitleTimer=0;
-function setSubtitle(text){$('subtitle').textContent=text;}
-function showToast(text,duration=2600){
- $('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),duration);
-}
+
 function updateHUD(){
- $('roleA').classList.toggle('active',activeRole==='A');$('roleB').classList.toggle('active',activeRole==='B');
+ $('roleA').classList.toggle('active',activeRole==='A');
+ $('roleB').classList.toggle('active',activeRole==='B');
+ $('missionEyebrow').textContent=roles[activeRole].eyebrow;
+ $('missionTitle').textContent=state.caseOpen?'行李箱已经打开':roles[activeRole].title;
+ $('missionText').textContent=state.caseOpen?'箱子里只有一封写给你们两个人的信。你们必须共同决定下一步。':roles[activeRole].text;
+ $('subtitle').textContent=state.ending? '有些真相只有两个人同时记得，才不会再次消失。':roles[activeRole].subtitle;
  $('clueAStatus').textContent='A线索：'+(state.clueA?'已取得':'未取得');
  $('clueBStatus').textContent='B线索：'+(state.clueB?'已取得':'未取得');
- $('missionTitle').textContent=state.caseOpen?'选择你们的下一步':'寻找遗失的车票';
- $('missionText').textContent=state.caseOpen?'行李箱已经打开。列车门正在缓缓关闭。':'两条线索分别掌握在顾屿与林澄手中。切换视角，亲自寻找另一半真相。';
+ $('clueAStatus').style.color=state.clueA?'#e6d0a9':'#d0d5d0';
+ $('clueBStatus').style.color=state.clueB?'#e6d0a9':'#d0d5d0';
 }
-function switchRole(role){
- activeRole=role;const p=players[role];
- camera.position.copy(p.position);camera.rotation.set(p.pitch,p.yaw,0,'YXZ');
- updateHUD();showToast(role==='A'?'现在是顾屿的视角：寻找车票，确认储物柜编号。':'现在是林澄的视角：检查站台档案屏，找到归档密钥。');
+
+function openModal(mode){
+ modalMode=mode;
+ const modal=$('modal'),close=$('modalClose'),submit=$('modalSubmit');
+ $('evidenceArea').innerHTML='';$('codeArea').style.display='none';$('choiceArea').style.display='none';
+ close.style.display='inline-block';submit.style.display='inline-block';
+ if(mode==='ticket'){
+  $('modalEyebrow').textContent='EVIDENCE A · 顾屿发现';
+  $('modalTitle').textContent='被雨水浸湿的半张车票';
+  $('modalBody').textContent='票面被撕去了一半，背面有一行匆忙写下的字。注意车次，不要先看座位号。';
+  $('evidenceArea').innerHTML='<div class="evidence"><div class="evidenceTop"><span>临川站 · LINCHUAN</span><span>末班车</span></div><div class="evidenceMain">K 23 次</div><div class="evidenceSub">发车时间：23:17<br>车厢：07　座位：03<br>票面备注：先记住车次的前两位。</div><div class="evidenceStamp">检票联</div></div>';
+  submit.textContent='收下车票';
+ }else if(mode==='log'){
+  $('modalEyebrow').textContent='EVIDENCE B · 林澄发现';
+  $('modalTitle').textContent='被删除的广播日志';
+  $('modalBody').textContent='日志被人手动截断。末尾的时间戳没有被清除，系统还留下了一条异常备注。';
+  $('evidenceArea').innerHTML='<div class="logSheet"><div class="logHead">临川站 · 站台广播系统 / ARCHIVE 03</div><div class="logLine"><span>23:16:58</span><span>末班车进站提示</span></div><div class="logLine"><span>23:17:02</span><span>停止人工广播</span></div><div class="logLine"><span>23:17:08</span><span>检票人数：06</span></div><div class="logLine logAlert"><span>23:17:11</span><span>脚步声识别：07 组</span></div><div class="logLine"><span>23:17:12</span><span>乘客名单已覆盖</span></div><div style="margin-top:10px;color:#7d3d32;font-weight:bold">备注：末尾两位时间数字不得删除。</div></div>';
+  submit.textContent='保存广播日志';
+ }else if(mode==='case'){
+  $('modalEyebrow').textContent='SHARED EVIDENCE · 双人共同解谜';
+  $('modalTitle').textContent='行李箱的四位密码';
+  $('modalBody').textContent='顾屿的车票给出车次前两位：23。林澄的广播日志留下了停止时间的末两位：17。把两条线索按顺序拼接。';
+  $('codeArea').style.display='block';$('codeInput').value='';submit.textContent='输入密码并打开';
+ }else if(mode==='letter'){
+  $('modalEyebrow').textContent='THE SEVENTH PASSENGER';
+  $('modalTitle').textContent='写给你们两个人的信';
+  $('modalBody').textContent='“如果你们能一起打开这只箱子，说明至少还有两个人记得我。\\n\\n第七位乘客不是陌生人。七年前，站台上有三个人；记录里只留下了两个名字。有人把第三个名字从所有系统里删掉，也把你们共同经历的那一晚改写成了事故。\\n\\n末班车还会再来一次。你们可以追上它，也可以让这份记录再也无法被删除。”';
+  $('evidenceArea').innerHTML='<div class="evidence"><div class="evidenceTop"><span>未寄出的信</span><span>23:17</span></div><div class="evidenceMain" style="font-size:20px">请不要再忘记我</div><div class="evidenceSub">收信人：顾屿 / 林澄<br>寄件人：第七位乘客</div><div class="evidenceStamp">勿销毁</div></div>';
+  submit.style.display='none';close.textContent='继续';
+  $('choiceArea').style.display='block';
+  $('choiceArea').innerHTML='<button class="choice" id="endingTrain" type="button"><b>选择一：登上末班车</b><small>你们决定追查那节不存在的第七号车厢。也许真相就在列车抵达的下一站。</small></button><button class="choice" id="endingStay" type="button"><b>选择二：留在站台</b><small>你们决定公开广播记录，让所有人都看见被删掉的名字。</small></button>';
+  $('endingTrain').addEventListener('click',()=>finishEnding('train'));
+  $('endingStay').addEventListener('click',()=>finishEnding('stay'));
+ }else if(mode==='ending'){
+  $('modalEyebrow').textContent='END OF ACT I';
+  $('modalTitle').textContent=state.ending==='train'?'结局一 · 第七号车厢':'结局二 · 没有被删除的名字';
+  $('modalBody').textContent=state.ending==='train'?'列车缓缓启动。车窗映出你们两个人的脸，车厢连接处却多出了一扇从未见过的门。门后传来第三个人的声音：“这一次，你们终于一起来了。”':'你们把日志同步发送给所有媒体。凌晨 00:03，站内广播第一次念出了第三个名字。那一刻，雨停了。';
+  $('evidenceArea').innerHTML='';
+  $('choiceArea').style.display='block';
+  $('choiceArea').innerHTML='<button class="choice" id="restartStory" type="button"><b>重新体验第一幕</b><small>重置两条线索与结局，重新探索两个视角。</small></button>';
+  $('restartStory').addEventListener('click',resetStory);
+  submit.style.display='none';close.style.display='none';
+ }
+ modal.classList.add('show');
+ if(mode==='case')setTimeout(()=>$('codeInput').focus(),60);
 }
-$('roleA').addEventListener('click',()=>switchRole('A'));
-$('roleB').addEventListener('click',()=>switchRole('B'));
-function openModal(kind){
- const isCase=kind==='case';
- $('modal').classList.add('show');
- $('codeArea').style.display=isCase?'block':'none';
- $('choiceArea').style.display='none';
- $('modalSubmit').style.display=isCase?'inline-block':'none';
- $('modalEyebrow').textContent=isCase?'CASE FILE · LOCKER 23':'EVIDENCE';
- $('modalTitle').textContent=isCase?'行李箱密码':'调查记录';
- $('modalBody').textContent=isCase?(state.clueA&&state.clueB?'两份线索已汇合。输入四位数字，打开行李箱。':'必须由两位主角分别取得线索，才能确认完整密码。当前：'+(state.clueA?'顾屿 ✓':'顾屿 ✕')+' / '+(state.clueB?'林澄 ✓':'林澄 ✕')):'';
- if(isCase){$('codeInput').value='';setTimeout(()=>$('codeInput').focus(),50);}
+
+function closeModal(){
+ $('modal').classList.remove('show');modalMode=null;
+ $('modalClose').textContent='返回现场';
+ updateHUD();
 }
-function closeModal(){$('modal').classList.remove('show');}
-$('modalClose').addEventListener('click',closeModal);
-function openChoices(){
- $('modal').classList.add('show');$('codeArea').style.display='none';$('modalSubmit').style.display='none';$('choiceArea').style.display='block';
- $('modalEyebrow').textContent='THE DECISION · SHARED ENDING';
- $('modalTitle').textContent='列车即将发车';
- $('modalBody').textContent='你们已经知道这趟列车不该存在。现在只有一个决定。';
- $('choiceArea').innerHTML='<button class="choice" id="boardChoice"><b>登上列车</b><small>相信车票背后的暗号，进入未知的车厢。</small></button><button class="choice" id="monitorChoice"><b>留下调查监控</b><small>放弃最后一班车，追查 23:17 的广播来源。</small></button>';
- $('boardChoice').addEventListener('click',()=>finishBranch('train'));
- $('monitorChoice').addEventListener('click',()=>finishBranch('monitor'));
+
+function activateHotspot(id){
+ if(id==='ticket')openModal('ticket');
+ else if(id==='log')openModal('log');
+ else if(id==='case')openModal('case');
 }
-function finishBranch(branch){
- state.branch=branch;closeModal();ending=true;
- if(branch==='train'){
-  setSubtitle('列车门在你们身后合拢。车窗外的站台，却仍然站着两个一模一样的你们。');
-  showToast('结局片段 · 第七位乘客',3600);
+
+function collectClue(which){
+ if(which==='A')state.clueA=true;else state.clueB=true;
+ closeModal();updateHUD();
+ if(state.clueA&&state.clueB){
+  showToast('两条线索已经汇合。行李箱的密码是 2317。');
+  $('subtitle').textContent='“23 和 17。不是车厢号，是那一刻被删掉的时间。”';
  }else{
-  setSubtitle('监控画面跳回 23:17。屏幕里，广播室的门从里面缓缓打开。');
-  showToast('结局片段 · 无人广播室',3600);
+  showToast(which==='A'?'顾屿找到了车票。现在切换林澄视角，寻找另一半记录。':'林澄保存了广播日志。现在切换顾屿视角，找到车票。');
  }
- $('missionTitle').textContent=branch==='train'?'结局片段 · 第七位乘客':'结局片段 · 无人广播室';
- $('missionText').textContent='这是一个可交互视觉样片。完整剧情将继续扩展为双端同步的多分支章节。';
 }
-$('modalSubmit').addEventListener('click',()=>{
- if(!state.clueA||!state.clueB){$('modalBody').textContent='还不能打开。先切换到另一位主角，取得缺失的线索。';return;}
- if($('codeInput').value.trim()==='2317'){
-  state.caseOpen=true;closeModal();updateHUD();setSubtitle('锁扣弹开。里面没有钱，也没有证件——只有一台仍在录音的旧手机。');
-  showToast('两条线索已汇合 · 行李箱开启',3000);setTimeout(openChoices,2300);
- }else{$('modalBody').textContent='密码不正确。顾屿的 23 号储物柜，与林澄发现的 17 号归档密钥，按顺序组合。';}
-});
-function interact(){
- if(!currentHit){showToast('没有可调查的目标。靠近线索后，准星对准物件按 E。',1900);return;}
- const kind=currentHit.userData.kind;
- if(kind==='ticket'){
-  if(activeRole!=='A'){showToast('这张车票属于顾屿的调查线。切换到顾屿视角。');return;}
-  state.clueA=true;updateHUD();setSubtitle('顾屿：车票背面写着“23号储物柜”。这不是座位号。');showToast('获得线索 A · 储物柜编号：23');built.marker.material.opacity=.18;return;
+
+function submitModal(){
+ if(modalMode==='ticket'){collectClue('A');return;}
+ if(modalMode==='log'){collectClue('B');return;}
+ if(modalMode==='case'){
+  const code=$('codeInput').value.trim();
+  if(code!=='2317'){showToast('密码不正确。车票给出 23，广播日志给出 17。');return;}
+  state.caseOpen=true;closeModal();updateHUD();openModal('letter');return;
  }
- if(kind==='board'){
-  if(activeRole!=='B'){showToast('这份广播日志属于林澄的调查线。切换到林澄视角。');return;}
-  state.clueB=true;updateHUD();setSubtitle('林澄：广播日志的归档密钥是 17。它和车票上的编号对应。');showToast('获得线索 B · 归档密钥：17');built.marker2.material.opacity=.18;return;
+}
+
+function finishEnding(which){
+ state.ending=which;
+ $('modal').classList.remove('show');modalMode=null;
+ updateHUD();openModal('ending');
+}
+
+function resetStory(){
+ state.clueA=false;state.clueB=false;state.caseOpen=false;state.ending=null;
+ $('modal').classList.remove('show');modalMode=null;
+ setRole('A',false);updateHUD();showToast('故事已重置。');
+}
+
+async function loadEnvironment(id){
+ if(loaded[id])return loaded[id];
+ const resolution=lowPower?'1k':'2k';
+ const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/'+id+'_'+resolution+'.hdr';
+ const promise=rgbeLoader.loadAsync(url).then(texture=>{
+  texture.mapping=THREE.EquirectangularReflectionMapping;
+  texture.colorSpace=THREE.LinearSRGBColorSpace;
+  return texture;
+ });
+ loaded[id]=promise;
+ return promise;
+}
+
+async function setRole(role,fade=true){
+ if(role===activeRole && panoTexture)return;
+ const transition=$('transition');
+ if(fade)transition.classList.add('show');
+ activeRole=role;
+ updateHUD();
+ try{
+  const texture=await loadEnvironment(roles[role].scene);
+  panoTexture=texture;scene.background=texture;scene.environment=texture;
+  scene.backgroundIntensity=1.0;scene.environmentIntensity=.72;
+  yaw=roles[role].yaw;pitch=roles[role].pitch;setCamera();
+  if(fade)await new Promise(r=>setTimeout(r,180));
+ }catch(error){
+  console.error(error);
+  $('errorNote').style.display='block';
+  $('errorNote').textContent='全景资源暂时无法加载。请检查网络后刷新页面。资源来自 Poly Haven。';
+  showToast('环境载入失败，请刷新重试。');
+ }finally{
+  if(fade)transition.classList.remove('show');
  }
- if(kind==='case'){openModal('case');}
+ updateHUD();
 }
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='e')interact();
- if(e.key==='1')switchRole('A');
- if(e.key==='2')switchRole('B');
- if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock();
-});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-renderer.domElement.addEventListener('click',()=>{
- if(started&&!isTouchDevice()&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();
-});
-function isTouchDevice(){return matchMedia('(pointer:coarse)').matches;}
-document.addEventListener('pointerlockchange',()=>{locked=!!document.pointerLockElement;});
-document.addEventListener('mousemove',e=>{
- if(!locked||!started)return;
- const p=players[activeRole];p.yaw-=e.movementX*.0021;p.pitch-=e.movementY*.0018;p.pitch=THREE.MathUtils.clamp(p.pitch,-1.25,1.25);
- camera.rotation.set(p.pitch,p.yaw,0,'YXZ');
-});
-let touchLook=null;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&started)touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(!touchLook||touchLook.id!==e.pointerId)return;
- const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;touchLook.x=e.clientX;touchLook.y=e.clientY;
- const p=players[activeRole];p.yaw-=dx*.004;p.pitch=THREE.MathUtils.clamp(p.pitch-dy*.003,-1.2,1.2);camera.rotation.set(p.pitch,p.yaw,0,'YXZ');
-});
-renderer.domElement.addEventListener('pointerup',()=>touchLook=null);
-document.querySelectorAll('.touchKey').forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>keys[key]=false));
-});
-$('touchInteract').addEventListener('click',interact);
-function updatePlayer(dt){
- if(!started||ending||$('modal').classList.contains('show')||introTime>0)return;
- const p=players[activeRole],forward=new THREE.Vector3(-Math.sin(p.yaw),0,-Math.cos(p.yaw)),right=new THREE.Vector3(Math.cos(p.yaw),0,-Math.sin(p.yaw));
- const move=new THREE.Vector3();
- if(keys.w||keys.arrowup)move.add(forward);
- if(keys.s||keys.arrowdown)move.sub(forward);
- if(keys.d||keys.arrowright)move.add(right);
- if(keys.a||keys.arrowleft)move.sub(right);
- if(move.lengthSq()>0){move.normalize().multiplyScalar((keys.shift?7.0:4.1)*dt);p.position.add(move);}
- p.position.x=THREE.MathUtils.clamp(p.position.x,-13.5,13.5);p.position.z=THREE.MathUtils.clamp(p.position.z,-46,26);
- camera.position.copy(p.position);
-}
-function updateTarget(){
- if(!started||ending||$('modal').classList.contains('show')){currentHit=null;$('prompt').classList.remove('show');return;}
- raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(interactive,false);
- currentHit=null;
- for(const h of hits){if(h.distance<3.5){currentHit=h.object;break;}}
- if(currentHit){
-  const kind=currentHit.userData.kind;
-  $('prompt').textContent=kind==='ticket'?'E · 检查车票':kind==='board'?'E · 查看广播日志':'E · 输入行李箱密码';
-  $('prompt').classList.add('show');
- }else{$('prompt').classList.remove('show');}
-}
-function animateRain(dt){
- const attr=rain.rain.geometry.attributes.position,arr=attr.array;
- for(let i=0;i<rain.count;i++){
-  const j=i*6;arr[j+1]-=rain.velocities[i]*dt;arr[j+4]-=rain.velocities[i]*dt;
-  if(arr[j+1]<.1){const x=-18+Math.random()*36,z=-48+Math.random()*78,y=12+Math.random()*7;arr[j]=x;arr[j+1]=y;arr[j+2]=z;arr[j+3]=x-.035;arr[j+4]=y-.48;arr[j+5]=z;}
+
+function updateProjection(){
+ for(const h of hotspots){
+  if(!h.group.visible)continue;
+  const p=h.group.position.clone().project(camera);
+  const inView=p.z<1&&p.z>-1&&Math.abs(p.x)<1.12&&Math.abs(p.y)<1.12;
+  if(!inView){h.button.style.display='none';continue;}
+  h.button.style.left=((p.x*.5+.5)*innerWidth)+'px';
+  h.button.style.top=((-p.y*.5+.5)*innerHeight)+'px';
  }
- attr.needsUpdate=true;
 }
-function animateWorld(t,dt){
- animateRain(dt);
- built.marker.rotation.z=t*.22;built.marker2.rotation.z=-t*.2;
- if(started&&built.trainRoot&&t-startTime<9){const k=THREE.MathUtils.smoothstep(t-startTime,0,8.5);built.trainRoot.position.z=THREE.MathUtils.lerp(-28,-19,k);}
- if(filmPass)filmPass.uniforms.time.value=t;
- // Gentle platform-light breathing; never strobing or overexposed.
- scene.traverse(o=>{if(o.isPointLight&&o.userData.baseIntensity){o.intensity=o.userData.baseIntensity*(.985+.015*Math.sin(t*1.7+o.position.z));}});
-}
-function animateIntro(dt){
- if(introTime<=0)return;
- introTime=Math.max(0,introTime-dt);
- const k=1-introTime/3.6,e=k*k*(3-2*k),p=players[activeRole];
- const from=new THREE.Vector3(0,5.8,28),to=p.position;
- camera.position.lerpVectors(from,to,e);
- const target=new THREE.Vector3(0,2.2,-13);
- camera.lookAt(target);
- if(introTime===0){camera.position.copy(p.position);camera.rotation.set(p.pitch,p.yaw,0,'YXZ');}
-}
+
 function render(){
  requestAnimationFrame(render);
- const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
- if(started){animateIntro(dt);updatePlayer(dt);updateTarget();}
- animateWorld(t,dt);
- if(composer)composer.render();else renderer.render(scene,camera);
+ const t=clock.getElapsedTime();
+ for(const h of hotspots){
+  if(h.group.visible){h.ring.material.opacity=.76+.18*Math.sin(t*2);h.group.scale.setScalar(1+.055*Math.sin(t*2));}
+ }
+ updateProjection();
+ drawRain();
+ renderer.render(scene,camera);
 }
+
+function startStory(){
+ started=true;
+ $('opening').classList.add('hide');
+ updateHUD();
+ setTimeout(()=>$('opening').style.display='none',850);
+ $('hint').style.opacity='1';
+}
+
+function resetPointer(){
+ dragging=false;dragDistance=0;
+}
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!started||modalMode)return;
+ dragging=true;lastX=e.clientX;lastY=e.clientY;dragDistance=0;
+ renderer.domElement.setPointerCapture?.(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!dragging||!started||modalMode)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ dragDistance+=Math.abs(dx)+Math.abs(dy);
+ yaw-=dx*.0038;pitch-=dy*.0031;
+ pitch=Math.max(-1.25,Math.min(1.25,pitch));
+ lastX=e.clientX;lastY=e.clientY;setCamera();
+});
+renderer.domElement.addEventListener('pointerup',resetPointer);
+renderer.domElement.addEventListener('pointercancel',resetPointer);
+
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&modalMode){closeModal();return;}
+ if((e.key==='e'||e.key==='E'||e.key==='Enter')&&started&&!modalMode){
+  const available=hotspots.filter(h=>h.group.visible);
+  if(available.length){
+   let best=null,bestDot=-1;
+   const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion).normalize();
+   for(const h of available){const dir=h.group.position.clone().normalize();const dot=forward.dot(dir);if(dot>bestDot){bestDot=dot;best=h;}}
+   if(best&&bestDot>.94)activateHotspot(best.id);
+   else showToast('转动视角，让发光标记进入画面中央。');
+  }
+ }
+});
+$('roleA').addEventListener('click',()=>setRole('A'));
+$('roleB').addEventListener('click',()=>setRole('B'));
+$('startBtn').addEventListener('click',startStory);
+$('modalClose').addEventListener('click',closeModal);
+$('modalSubmit').addEventListener('click',submitModal);
+$('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitModal();});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?1.2:1.8));
- if(composer)composer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?1.25:1.7));
+ renderer.setSize(innerWidth,innerHeight);resizeRain();
 });
-$('startBtn').addEventListener('click',async()=>{
- await Promise.race([modelPromise,new Promise(resolve=>setTimeout(resolve,7000))]);
- started=true;startTime=clock.elapsedTime;introTime=3.6;$('opening').classList.add('hide');$('loading').classList.add('hide');
- setTimeout(()=>{if(!isTouchDevice())renderer.domElement.requestPointerLock?.();},500);
- setSubtitle(subtitleLines[0]);subtitleTimer=5;
-});
-(async()=>{
+
+async function boot(){
+ setLoad(18,'LOADING RAINY EXTERIOR · 18%');
  try{
-  loadProgress(36,'LOADING TRAIN & CHARACTER MODELS');
-  await Promise.race([modelPromise,new Promise(resolve=>setTimeout(resolve,7000))]);
-  loadProgress(91,'FINALIZING CINEMATIC LIGHT & RAIN');
-  await new Promise(r=>setTimeout(r,500));
-  loadProgress(100,'READY · ENTER THE STORY');
+  const texture=await loadEnvironment(roles.A.scene);
+  panoTexture=texture;scene.background=texture;scene.environment=texture;
+  scene.backgroundIntensity=1.0;scene.environmentIntensity=.72;
+  setLoad(78,'ENVIRONMENT READY · 78%');
+  await new Promise(r=>setTimeout(r,250));
+  setLoad(100,'READY · ENTER THE STORY');
   $('loading').classList.add('hide');
- }catch(e){console.error(e);$('loadState').textContent='ASSET FALLBACK READY';$('loading').classList.add('hide');}
-})();
+  setTimeout(()=>$('loading').style.display='none',650);
+  updateHUD();
+  // Load the second photographic environment in the background for a smooth role switch.
+  loadEnvironment(roles.B.scene).catch(err=>console.warn('Second panorama will load on demand.',err));
+ }catch(error){
+  console.error(error);
+  setLoad(100,'ENVIRONMENT FAILED');
+  $('errorNote').style.display='block';
+  $('errorNote').textContent='无法载入全景环境。请确认网络可以访问 dl.polyhaven.org，然后刷新页面。';
+ }
+}
+setCamera();
+boot();
 render();
 </script>
 </body>

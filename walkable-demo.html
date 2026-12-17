@@ -167,6 +167,7 @@ let activeRole='A',started=false,controlsEnabled=false,intro=null,modalMode=null
 let yaw=roles.A.yaw,pitch=roles.A.pitch;
 const player={position:roles.A.spawn.clone(),floor:0,velocity:new THREE.Vector3()};
 const keyState={};
+let desktopDragId=null,desktopLastX=0,desktopLastY=0;
 const roleMemory={A:{position:roles.A.spawn.clone(),yaw:roles.A.yaw,pitch:roles.A.pitch},B:{position:roles.B.spawn.clone(),yaw:roles.B.yaw,pitch:roles.B.pitch}};
 const colliders=[];
 const interactables=[];
@@ -556,8 +557,8 @@ function updateMovement(dt){
  if(!controlsEnabled||modalMode)return;
  const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- const x=(keyState.KeyD?1:0)-(keyState.KeyA?1:0)+joystick.x;
- const z=(keyState.KeyW?1:0)-(keyState.KeyS?1:0)-joystick.y;
+ const x=((keyState.KeyD||keyState.ArrowRight)?1:0)-((keyState.KeyA||keyState.ArrowLeft)?1:0)+joystick.x;
+ const z=((keyState.KeyW||keyState.ArrowUp)?1:0)-((keyState.KeyS||keyState.ArrowDown)?1:0)-joystick.y;
  const v=new THREE.Vector3().addScaledVector(right,x).addScaledVector(fwd,z);
  if(v.lengthSq()>1)v.normalize();
  const sprint=keyState.ShiftLeft||keyState.ShiftRight;
@@ -645,6 +646,18 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(!isMobile||!controlsEnabled||modalMode)return;
  lookTouch=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId);
 });
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(isMobile||!controlsEnabled||modalMode)return;
+ desktopDragId=e.pointerId;desktopLastX=e.clientX;desktopLastY=e.clientY;
+ renderer.domElement.setPointerCapture?.(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(isMobile||desktopDragId!==e.pointerId||!controlsEnabled||document.pointerLockElement===renderer.domElement)return;
+ handleLook(e.clientX-desktopLastX,e.clientY-desktopLastY);
+ desktopLastX=e.clientX;desktopLastY=e.clientY;
+});
+renderer.domElement.addEventListener('pointerup',e=>{if(desktopDragId===e.pointerId)desktopDragId=null;});
+renderer.domElement.addEventListener('pointercancel',()=>desktopDragId=null);
 renderer.domElement.addEventListener('pointermove',e=>{
  if(isMobile&&lookTouch===e.pointerId&&controlsEnabled){handleLook(e.clientX-lastLookX,e.clientY-lastLookY);lastLookX=e.clientX;lastLookY=e.clientY;}
 });
@@ -652,6 +665,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(lookTouch===e.pointerId)
 renderer.domElement.addEventListener('pointercancel',()=>lookTouch=null);
 window.addEventListener('keydown',e=>{keyState[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape'&&modalMode)closeModal();});
 window.addEventListener('keyup',e=>{keyState[e.code]=false;});
+window.addEventListener('blur',()=>{Object.keys(keyState).forEach(k=>keyState[k]=false);resetPad();desktopDragId=null;lookTouch=null;});
 $('roleA').addEventListener('click',()=>{if(started){roleMemory[activeRole]={position:player.position.clone(),yaw,pitch};activeRole='A';player.position.copy(roleMemory.A.position);yaw=roleMemory.A.yaw;pitch=roleMemory.A.pitch;if(!state.clueA){player.position.copy(roles.A.spawn);yaw=roles.A.yaw;pitch=roles.A.pitch;}updateHUD();}});
 $('roleB').addEventListener('click',()=>{if(started){roleMemory[activeRole]={position:player.position.clone(),yaw,pitch};activeRole='B';player.position.copy(roleMemory.B.position);yaw=roleMemory.B.yaw;pitch=roleMemory.B.pitch;if(!state.clueB){player.position.copy(roles.B.spawn);yaw=roles.B.yaw;pitch=roles.B.pitch;}updateHUD();}});
 $('startBtn').addEventListener('click',startIntro);

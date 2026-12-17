@@ -189,7 +189,7 @@ function makeSurfaceMaps(){
 }
 const maps=makeSurfaceMaps();
 const groundMat=new THREE.MeshPhysicalMaterial({map:maps.color,normalMap:maps.normal,normalScale:new THREE.Vector2(.34,.34),color:'#aab1b2',roughness:.48,metalness:.18,clearcoat:.34,clearcoatRoughness:.25});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,190),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-32);ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,190),groundMat);ground.geometry.setAttribute('uv2',ground.geometry.attributes.uv.clone());ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-32);ground.receiveShadow=true;scene.add(ground);
 async function loadGroundPBR(){
  const ktx2=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/').detectSupport(renderer);
  try{

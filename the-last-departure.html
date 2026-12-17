@@ -131,7 +131,7 @@ const loaded={station:false,platform:false,train:false,hdr:false};
 let modelsSettled=false;
 function progress(label){
  $('loadText').textContent=label;
- const count=Object.values(loaded).filter(Boolean).length;
+ const count=Object.values(loaded).filter(Boolean).length;readyAssets=count;
  $('loadbar').firstElementChild.style.width=(count/4*100)+'%';
  if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500)}
 }

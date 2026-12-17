@@ -2,7 +2,7 @@
 
 **v6.1 ·《第七位乘客》夜景 HDR 电影版**
 
-**直接进入游戏：** https://wsjyyh.github.io/two-cities/cinematic-v6.html?rev=hdr61
+**直接进入游戏：** https://wsjyyh.github.io/two-cities/cinematic-v6.html?rev=7251b18
 
 这次不是单纯增加滤镜，而是以 v5.1 的完整三场景调查游戏为基础，重做全屏宽银幕呈现、电影布光、三套真实夜景 HDR 背景与 PBR 反射、木材/墙面/混凝土纹理、体积光束、选择性景深和胶片调色。原有双主角、列车、案卷、证人质询、证据链和多结局均保留。
 

@@ -121,7 +121,7 @@ const pointer=new THREE.Vector2(0,0);
 const world=new THREE.Group();scene.add(world);
 const interactive=[];
 const keys={};
-let currentHit=null,started=false,locked=false,activeRole='A',introTime=0,ending=false,toastTimer=0;
+let currentHit=null,started=false,locked=false,activeRole='A',introTime=0,ending=false,toastTimer=0,startTime=0;
 const state={clueA:false,clueB:false,caseOpen:false,branch:null};
 const players={A:{position:new THREE.Vector3(-2.6,1.68,12.8),yaw:0,pitch:0},B:{position:new THREE.Vector3(2.6,1.68,12.8),yaw:0,pitch:0}};
 const mats={};
@@ -311,7 +311,7 @@ async function loadModels(){
   loadGLB('https://cdn.mint.gg/owned-artifacts/66a66d41a30b6a5bd779dc4ee29fdd227531e837ae01ad8a8e3ba9b9f8fb3c6b','male character'),
   loadGLB('https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc','female character')
  ]);
- const trainRoot=new THREE.Group();trainRoot.position.set(5.25,.06,-19);world.add(trainRoot);built.trainRoot=trainRoot;
+ const trainRoot=new THREE.Group();trainRoot.position.set(5.25,.06,-28);world.add(trainRoot);built.trainRoot=trainRoot;
  const model=train||createTrainFallback();
  if(train){
   const b=new THREE.Box3().setFromObject(model),size=b.getSize(new THREE.Vector3());
@@ -549,7 +549,7 @@ function animateRain(dt){
 function animateWorld(t,dt){
  animateRain(dt);
  built.marker.rotation.z=t*.22;built.marker2.rotation.z=-t*.2;
- if(built.trainRoot&&t<12){const startZ=-28,targetZ=-19;const k=THREE.MathUtils.smoothstep(t,1.2,9.5);built.trainRoot.position.z=THREE.MathUtils.lerp(startZ,targetZ,k);}
+ if(started&&built.trainRoot&&t-startTime<9){const k=THREE.MathUtils.smoothstep(t-startTime,0,8.5);built.trainRoot.position.z=THREE.MathUtils.lerp(-28,-19,k);}
  if(filmPass)filmPass.uniforms.time.value=t;
  // Gentle platform-light breathing; never strobing or overexposed.
  scene.traverse(o=>{if(o.isPointLight&&o.userData.baseIntensity){o.intensity=o.userData.baseIntensity*(.985+.015*Math.sin(t*1.7+o.position.z));}});
@@ -577,15 +577,15 @@ window.addEventListener('resize',()=>{
  if(composer)composer.setSize(innerWidth,innerHeight);
 });
 $('startBtn').addEventListener('click',async()=>{
- await modelPromise;
- started=true;introTime=3.6;$('opening').classList.add('hide');$('loading').classList.add('hide');
+ await Promise.race([modelPromise,new Promise(resolve=>setTimeout(resolve,7000))]);
+ started=true;startTime=clock.elapsedTime;introTime=3.6;$('opening').classList.add('hide');$('loading').classList.add('hide');
  setTimeout(()=>{if(!isTouchDevice())renderer.domElement.requestPointerLock?.();},500);
  setSubtitle(subtitleLines[0]);subtitleTimer=5;
 });
 (async()=>{
  try{
   loadProgress(36,'LOADING TRAIN & CHARACTER MODELS');
-  await modelPromise;
+  await Promise.race([modelPromise,new Promise(resolve=>setTimeout(resolve,7000))]);
   loadProgress(91,'FINALIZING CINEMATIC LIGHT & RAIN');
   await new Promise(r=>setTimeout(r,500));
   loadProgress(100,'READY · ENTER THE STORY');

@@ -31,6 +31,7 @@ h1 span{display:block;font-size:.27em;letter-spacing:.5em;color:#c3c6c3;margin-t
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 button{appearance:none;border:1px solid rgba(213,188,147,.65);background:linear-gradient(120deg,rgba(180,145,99,.92),rgba(92,67,44,.9));color:#fff5e7;padding:14px 24px;font-size:11px;letter-spacing:.2em;cursor:pointer;transition:.25s}
 button:hover{filter:brightness(1.18);transform:translateY(-1px)}
+button:disabled{opacity:.42;cursor:wait;transform:none;filter:none}
 button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25);color:#d4d9d8}
 #loading{position:absolute;z-index:15;left:50%;bottom:calc(clamp(28px,6vh,70px) + 22px);transform:translateX(-50%);width:min(360px,72vw);font:10px/1.7 ui-monospace,monospace;color:#b9c4c5;letter-spacing:.12em;text-align:center;pointer-events:none}
 #loadbar{height:2px;background:#29333a;margin-top:8px;overflow:hidden}
@@ -61,7 +62,7 @@ button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25)
   <h1>最后一班列车<span>THE LAST DEPARTURE</span></h1>
   <p class="lead">午夜，暴雨，最后一座仍亮着灯的车站。<br>这不是旧版本的翻新，而是一套从零开始的实时 3D 场景实验。<br>真实比例车站、39 米高速列车、可动人物与电影镜头。</p>
   <div class="asset-note">3D ASSETS · TEVY CC0 1.0　/　PBR SURFACE · TEVY CC0　/　NIGHT HDR · POLY HAVEN CC0</div>
-  <div class="actions"><button id="start">进入电影序章　↗</button><button id="explore" class="secondary">直接自由探索</button></div>
+  <div class="actions"><button id="start" disabled>进入电影序章　↗</button><button id="explore" class="secondary" disabled>直接自由探索</button></div>
   <div id="assetError"></div>
  </div>
 </div>
@@ -134,13 +135,13 @@ const loader=new GLTFLoader();
 const clock=new THREE.Clock();
 let readyAssets=0,qualityMode='cinema',intro=false,introStart=0,freeMode=false,trainRoot=null;
 const loaded={station:false,platform:false,track:false,train:false,passenger:false,hiker:false,pbr:false,hdr:false};
-const mixers=[];
+const mixers=[];const trainWheels=[];
 let modelsSettled=false;
 function progress(label){
  $('loadText').textContent=label;
  const count=Object.values(loaded).filter(Boolean).length;readyAssets=count;
  $('loadbar').firstElementChild.style.width=(count/8*100)+'%';
- if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500)}
+ if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500);$('start').disabled=false;$('explore').disabled=false}
 }
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',2400)}
 function castShadows(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=o.material.envMapIntensity??.8}}})}
@@ -148,7 +149,7 @@ function addModel(key,url,position,rotationY=0){
  return new Promise((resolve,reject)=>{
   loader.load(url,gltf=>{
    const root=gltf.scene;root.position.set(...position);root.rotation.y=rotationY;castShadows(root);scene.add(root);
-   loaded[key]=true;if(key==='train')trainRoot=root;progress('已载入 '+key+' · Tevy CC0 真实模型');resolve(root);
+   loaded[key]=true;if(key==='train'){trainRoot=root;root.traverse(o=>{if(/wheelset/i.test(o.name))trainWheels.push(o)})}progress('已载入 '+key+' · Tevy CC0 真实模型');resolve(root);
   },xhr=>{if(xhr.total)progress('正在载入 '+key+' · '+Math.round(xhr.loaded/xhr.total*100)+'%')},err=>{console.error('Asset load failed',key,err);reject(err)});
  });
 }
@@ -349,7 +350,7 @@ function animate(){
  if(intro){
   const k=Math.min(1,(t-introStart)/16),e=k*k*(3-2*k);
   camera.position.copy(introCurve.getPoint(e));camera.lookAt(introLook.getPoint(e));
-  if(trainRoot){const approach=k*k*(3-2*k);trainRoot.position.z=-52+36*approach}
+  if(trainRoot){const approach=k*k*(3-2*k);trainRoot.position.z=-52+36*approach;trainWheels.forEach(w=>{w.rotation.x+=dt*3.1*(1-approach*.85)})}
   if(k>=1){intro=false;freeMode=true;canExplore=true;$('bottomline').style.opacity='1';toast('序章结束 · 点击画面开始自由探索')}
  }
  if(controls.isLocked){

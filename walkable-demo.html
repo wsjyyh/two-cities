@@ -357,7 +357,7 @@ function addCanvasPanel(text,sub,x,y,z,w,h,rotationY=0){
  mesh.position.set(x,y,z);mesh.rotation.y=rotationY;scene.add(mesh);return mesh;
 }
 function makeTicket(){
- const group=new THREE.Group();group.position.set(-9.3,.97,10.8);
+ const group=new THREE.Group();group.position.set(-9.3,.65,10.8);
  const paperMat=new THREE.MeshStandardMaterial({color:0xe1d4b8,roughness:.86,side:THREE.DoubleSide});
  const paper=new THREE.Mesh(new THREE.PlaneGeometry(.34,.19),paperMat);paper.rotation.x=-Math.PI/2;paper.rotation.z=-.1;paper.position.y=.015;group.add(paper);
  const tex=makeCanvasTexture((ctx,w,h)=>{ctx.fillStyle='#e8dcc0';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72664f';ctx.lineWidth=8;ctx.strokeRect(16,16,w-32,h-32);ctx.fillStyle='#413d34';ctx.font='bold 56px serif';ctx.fillText('K 23',42,100);ctx.font='28px monospace';ctx.fillText('23:17  ·  07 / 03',42,158);},512,220);

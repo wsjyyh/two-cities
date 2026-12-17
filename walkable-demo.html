@@ -163,7 +163,7 @@ const roles={
  A:{name:'顾屿',kicker:'顾屿视角 · 站外广场',title:'找到那张车票',text:'你在站外广场。走向候车区，找到那张被撕开的末班车票。',subtitle:'“车站的钟停在 23:17。可我明明听见，列车还没有进站。”',spawn:new THREE.Vector3(-12,0,17),yaw:0,pitch:-.04},
  B:{name:'林澄',kicker:'林澄视角 · 站台 03',title:'调出广播记录',text:'你在站台边。走到控制台，调出被删除的广播记录。',subtitle:'“记录里只有六名乘客，可我听见了七个人的脚步声。”',spawn:new THREE.Vector3(-4.55,.82,-4),yaw:0,pitch:-.02}
 };
-let activeRole='A',started=false,controlsEnabled=false,intro=null,modalMode=null,toastTimer=0,trainRoot=null,trainFinalZ=-12,trainStartZ=-44,trainStopped=false;
+let activeRole='A',started=false,controlsEnabled=false,intro=null,modalMode=null,toastTimer=0,trainRoot=null,trainFinalZ=-12,trainStartZ=-44,trainStopped=false,trainArrivalTime=0,trainDoors=[];
 let yaw=roles.A.yaw,pitch=roles.A.pitch;
 const player={position:roles.A.spawn.clone(),floor:0,velocity:new THREE.Vector3()};
 const keyState={};
@@ -364,7 +364,7 @@ function makeTicket(){
  scene.add(group);return group;
 }
 function makeConsole(){
- const group=new THREE.Group();group.position.set(-6.05,0,-9.7);
+ const group=new THREE.Group();group.position.set(-6.05,.82,-9.7);
  const bodyMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.72,roughness:.4});
  const body=new THREE.Mesh(new RoundedBoxGeometry(1.2,1.1,.75,5,.09),bodyMat);body.position.y=.58;group.add(body);
  const screenTex=makeCanvasTexture((ctx,w,h)=>{
@@ -422,7 +422,10 @@ function addWorldAssets(g){
  if(assets.train){
   const tr=assets.train.scene;trainRoot.add(tr);setShadows(tr);
  }
- trainRoot.position.set(0,.02,trainStartZ);scene.add(trainRoot);
+ trainRoot.position.set(0,.02,trainStartZ);trainArrivalTime=clock.elapsedTime;scene.add(trainRoot);
+ const leftDoor=trainRoot.getObjectByName('door_L'),rightDoor=trainRoot.getObjectByName('door_R');
+ if(leftDoor)trainDoors.push({object:leftDoor,direction:1,initial:leftDoor.rotation.y});
+ if(rightDoor)trainDoors.push({object:rightDoor,direction:-1,initial:rightDoor.rotation.y});
  const signal=assets.signal;
  if(signal){const s=signal.scene;s.position.set(4.4,0,-22);s.rotation.y=Math.PI;scene.add(s);setShadows(s);}
  const box=assets.signalBox;
@@ -612,7 +615,7 @@ function updateRain(dt){
 }
 function startIntro(){
  started=true;$('opening').classList.add('hide');setTimeout(()=>$('opening').style.display='none',850);
- controlsEnabled=false;
+ controlsEnabled=false;trainStopped=false;trainArrivalTime=clock.elapsedTime;if(trainRoot)trainRoot.position.z=trainStartZ;
  const startPos=new THREE.Vector3(-1.5,5.6,26),endPos=new THREE.Vector3(roles.A.spawn.x,roles.A.spawn.y+1.68,roles.A.spawn.z);
  const startTarget=new THREE.Vector3(-2,2,-13),endTarget=new THREE.Vector3(-4,2,-12);
  intro={start:performance.now(),duration:6200,startPos,endPos,startTarget,endTarget};
@@ -710,10 +713,11 @@ async function boot(){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),now=performance.now(),t=clock.elapsedTime;
- if(trainRoot&&!trainStopped){
-  const k=THREE.MathUtils.smoothstep(t,1.8,13.5);
+ if(trainRoot&&started&&!trainStopped){
+  const trainT=clock.elapsedTime-trainArrivalTime;
+  const k=THREE.MathUtils.smoothstep(trainT,0,9);
   trainRoot.position.z=THREE.MathUtils.lerp(trainStartZ,trainFinalZ,k);
-  if(k>=1)trainStopped=true;
+  if(k>=1){trainStopped=true;trainDoors.forEach(d=>{d.object.rotation.y=d.initial+d.direction*.82;});}
  }
  if(intro)updateIntro(now);else updateMovement(dt);
  mixers.forEach(m=>m.update(dt));
@@ -723,8 +727,6 @@ function animate(){
  renderer.render(scene,camera);
 }
 camera.position.copy(player.position);camera.position.y=1.68;
-makeEnvironment();
-addRain();
 boot();
 animate();
 </script>

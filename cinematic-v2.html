@@ -130,9 +130,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;col
 <div id="crosshair"></div><div id="prompt"></div>
 <div id="subtitle">“车站的钟停在 23:17。可我明明听见，列车还没有进站。”</div>
 <div id="controlsHint">WASD 移动 · 鼠标环视 · Shift 奔跑 · E 调查<br>手机：左侧摇杆移动，右侧滑动环视</div>
-<div id="credit">CINEMATIC LOOKDEV · REAL-TIME 3D<br>GTAO · BLOOM · FILM GRADE · PBR</div>
+<div id="credit">CINEMATIC LOOKDEV · REAL-TIME 3D<br>BLOOM · FILM GRADE · ATMOSPHERIC LIGHT · PBR</div>
 <div id="mobilePad"><div id="stick"></div></div><button id="mobileUse" type="button">调查 E</button>
-<div id="loading"><div class="loadCard"><div class="loadKicker">REAL-TIME 3D WORLD · NOT A PANORAMA</div><div class="loadTitle">双城成行</div><div class="loadDesc">正在装载车站、列车、城市建筑与真实材质。<br>正在建立电影灯光、环境遮蔽与镜头调色。</div><div id="loadTrack"><div id="loadBar"></div></div><div id="loadState">LOADING 3D ASSETS · 04%</div><div id="errorText"></div></div></div>
+<div id="loading"><div class="loadCard"><div class="loadKicker">REAL-TIME 3D WORLD · NOT A PANORAMA</div><div class="loadTitle">双城成行</div><div class="loadDesc">正在装载车站、列车、人物与真实材质。<br>如果部分外部资源无法访问，将自动使用内置场景继续启动。</div><div id="loadTrack"><div id="loadBar"></div></div><div id="loadState">LOADING 3D ASSETS · 04%</div><div id="errorText"></div></div></div>
 <div id="opening"><div class="openCard"><div class="openKicker">ACT I · THE LAST TRAIN</div><h1 class="openTitle">雨夜终点站</h1><div class="openDesc">23:17，临川站。<br>这一次，你不是在看一张车站照片。<br>你将真正走进站台，在列车、建筑与雨水之间寻找线索。<br><br>顾屿和林澄分别看见不同的真相。只有两个人的发现汇合，<br>那只行李箱才会打开。</div><div class="openMeta">电影镜头开场 · 实时 3D 场景 · 双主角双线索协作</div><button class="primary" id="startBtn" type="button">进入电影</button></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalCard"><div class="modalEyebrow" id="modalEyebrow">CASE FILE · 23:17</div><h3 class="modalTitle" id="modalTitle">现场线索</h3><div class="modalBody" id="modalBody"></div><div id="evidenceArea"></div><div id="codeArea" style="display:none"><input id="codeInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="— — — —" aria-label="四位密码"></div><div id="choiceArea" style="display:none"></div><div class="modalActions"><button class="secondary" id="modalClose" type="button">返回现场</button><button class="primary" id="modalSubmit" type="button">收下线索</button></div></div></div>
 <div id="fade"></div><div id="toast" role="status" aria-live="polite"></div>
@@ -147,14 +147,13 @@ import {AnimationMixer} from 'three';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
-const renderPixelRatio=Math.min(devicePixelRatio||1,isMobile?1.25:1.65);
+const renderPixelRatio=Math.min(devicePixelRatio||1,isMobile?1.1:1.35);
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:'highp'});
 renderer.setPixelRatio(renderPixelRatio);
 renderer.setSize(innerWidth,innerHeight);
@@ -172,16 +171,6 @@ const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.08,1200);
 camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-let gtaoPass=null;
-if(!isMobile&&innerWidth>900){
- try{
-  gtaoPass=new GTAOPass(scene,camera,innerWidth,innerHeight);
-  gtaoPass.output=GTAOPass.OUTPUT.Default;
-  gtaoPass.blendIntensity=.72;
-  gtaoPass.pdSamples=10;
-  composer.addPass(gtaoPass);
- }catch(e){console.warn('GTAO disabled on this GPU:',e);}
-}
 const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),isMobile?.16:.34,.42,.86);
 composer.addPass(bloomPass);
 const FilmGradeShader={
@@ -224,12 +213,6 @@ const MODEL={
  female:'https://tevy.dev/models/hiker/v1/lod0.glb',
  office:'https://tevy.dev/models/office-tower/v2/lod1.glb',
  apartment:'https://tevy.dev/models/apartment-block/v2/lod1.glb',
- taxi:'https://tevy.dev/models/city-taxi/v1/lod0.glb',
- lamp:'https://tevy.dev/models/city-street-lamp/v1/lod0.glb',
- bench:'https://tevy.dev/models/metro-platform-bench/v1/lod0.glb',
- planter:'https://tevy.dev/models/concrete-planter/v1/lod0.glb',
- tower:'https://tevy.dev/models/korean-apartment-tower/v1/lod1.glb',
- diner:'https://tevy.dev/models/roadside-diner/v2/lod1.glb'
 };
 const state={clueA:false,clueB:false,caseOpen:false,ending:null};
 const roles={
@@ -247,6 +230,7 @@ const interactables=[];
 const mixers=[];
 const animationObjects=[];
 const volumetricBeams=[];
+let postprocessingEnabled=true;
 let asphaltMat=null,concreteMat=null,assets={};
 let nearestInteractable=null;
 const joystick={x:0,y:0,active:false,id:null,originX:0,originY:0};
@@ -283,10 +267,17 @@ function makeSign(text,sub){
  const mat=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:new THREE.Color(0x7b6746),emissiveIntensity:.28,roughness:.55,metalness:.18});
  return mat;
 }
+function withTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out')),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 function addPBRMaterial(name,tileSize,repeatX,repeatY){
  const base='https://tevy.dev/materials/'+name+'/v1/';
  const resolution=(!isMobile&&name==='asphalt')?'2k':'1k';
- return Promise.all(['color','normal','orm'].map(m=>ktx2.loadAsync(base+m+'-'+resolution+'.ktx2'))).then(([color,normal,orm])=>{
+ return Promise.all(['color','normal','orm'].map(m=>withTimeout(ktx2.loadAsync(base+m+'-'+resolution+'.ktx2'),9000,'PBR '+name+'/'+m))).then(([color,normal,orm])=>{
   color.colorSpace=THREE.SRGBColorSpace;
   [color,normal,orm].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX||1,repeatY||1);t.anisotropy=8;});
   return new THREE.MeshStandardMaterial({map:color,normalMap:normal,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:.78,metalness:.12});
@@ -294,7 +285,7 @@ function addPBRMaterial(name,tileSize,repeatX,repeatY){
 }
 async function loadModel(key,url){
  try{
-  const gltf=await gltfLoader.loadAsync(url);
+  const gltf=await withTimeout(gltfLoader.loadAsync(url),9000,'Model '+key);
   assets[key]=gltf;
   return gltf;
  }catch(e){console.warn('3D asset failed:',key,e);return null;}
@@ -447,41 +438,7 @@ function addCity(office,apartment){
   places.forEach(p=>{const o=apartment.scene.clone(true);o.position.set(p[0],0,p[1]);o.scale.setScalar(p[2]);scene.add(o);o.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=false;}});});
  }
 }
-function cloneSceneAsset(key,position,rotationY=0,scale=1,shadows=false){
- const source=assets[key]?.scene;if(!source)return null;
- const model=source.clone(true);model.position.copy(position);model.rotation.y=rotationY;model.scale.setScalar(scale);scene.add(model);
- if(shadows)setShadows(model);else model.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=false;}});
- return model;
-}
-function addCinematicSetDressing(){
- const taxi=cloneSceneAsset('taxi',new THREE.Vector3(-23,0,17),Math.PI,1,true);
- if(taxi){
-  colliders.push({minX:-25.7,maxX:-20.3,minZ:14.2,maxZ:19.8});
-  for(const x of [-23.55,-22.45]){
-   const lamp=new THREE.SpotLight(0xdcecff,78,42,Math.PI/11,.72,1.45);
-   lamp.position.set(x,.82,14.8);lamp.target.position.set(x,.45,-13);scene.add(lamp,lamp.target);
-  }
- }
- const benchSpots=[new THREE.Vector3(-4.55,.82,-4.8),new THREE.Vector3(-4.55,.82,-18.2),new THREE.Vector3(-4.55,.82,-29.0)];
- benchSpots.forEach(p=>cloneSceneAsset('bench',p,0,1,true));
- const planterSpots=[new THREE.Vector3(-11.2,0,14.2),new THREE.Vector3(12.5,0,14.2)];
- planterSpots.forEach(p=>cloneSceneAsset('planter',p,0,1,true));
- const lampSpots=[[-20,0,10,0],[17,0,10,Math.PI],[17,0,-27,Math.PI/2]];
- lampSpots.forEach(([x,y,z,rot],i)=>{
-  cloneSceneAsset('lamp',new THREE.Vector3(x,y,z),rot,1,false);
-  const light=new THREE.PointLight(i===1?0xd4e4ff:0xffc98d,i===1?34:42,19,2);
-  light.position.set(x,7.1,z);scene.add(light);
-  if(!isMobile)addVolumetricBeam(x,3.4,z,i===1?0xc5ddf0:0xffc98d,.025);
- });
- cloneSceneAsset('tower',new THREE.Vector3(-67,0,-34),Math.PI,.9,false);
- cloneSceneAsset('tower',new THREE.Vector3(67,0,-34),0,.9,false);
- const diner=cloneSceneAsset('diner',new THREE.Vector3(27,0,-17),Math.PI,1,false);
- if(diner){
-  colliders.push({minX:16,maxX:38,minZ:-24,maxZ:-10});
-  const teal=new THREE.PointLight(0x53c8c4,42,24,2);teal.position.set(23,4,-10);scene.add(teal);
-  const amber=new THREE.PointLight(0xff785f,28,18,2);amber.position.set(31,3,-10);scene.add(amber);
- }
-}
+
 function addCanvasPanel(text,sub,x,y,z,w,h,rotationY=0){
  const mat=makeSign(text,sub);
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
@@ -563,7 +520,6 @@ function addWorldAssets(g){
  const box=assets.signalBox;
  if(box){const s=box.scene;s.position.set(9,0,-15);s.rotation.y=-Math.PI/2;scene.add(s);setShadows(s);colliders.push({minX:7,maxX:15,minZ:-20,maxZ:-9});}
  addCity(assets.office,assets.apartment);
- addCinematicSetDressing();
 }
 function buildWorld(){
  makeEnvironment();
@@ -835,45 +791,44 @@ window.addEventListener('resize',()=>{
  const ratio=Math.min(devicePixelRatio||1,isMobile?1.25:1.65);
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
  composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);
- if(gtaoPass)gtaoPass.setSize(Math.floor(innerWidth*ratio),Math.floor(innerHeight*ratio));
 });
 
 async function boot(){
  try{
-  setLoad(7,'LOADING STATION / TRAIN / TRACK · 07%');
-  const [station,train,track]=await Promise.all([
-   loadModel('station',MODEL.station),loadModel('train',MODEL.train),loadModel('track',MODEL.track)
-  ]);
-  setLoad(48,'LOADING PBR MATERIALS · 48%');
-  const mats=await Promise.allSettled([
+  setLoad(8,'LOADING WORLD / CHARACTERS / MATERIALS · 08%');
+  const modelJobs=Object.entries(MODEL).map(([key,url])=>loadModel(key,url));
+  const materialJobs=Promise.allSettled([
    addPBRMaterial('asphalt',4,38,34),
    addPBRMaterial('worn-concrete',2,3,28)
   ]);
+  const hdrJob=withTimeout(
+   new UltraHDRLoader().loadAsync('https://tevy.dev/skies/storm-clouds/v1/2k.jpg'),
+   6500,'HDR sky'
+  ).catch(e=>{console.warn('HDR sky unavailable:',e);return null;});
+  setLoad(38,'LOADING REAL-TIME 3D ASSETS · 38%');
+  await Promise.all([
+   Promise.all(modelJobs),materialJobs,hdrJob.then(hdr=>{
+    if(hdr){hdr.mapping=THREE.EquirectangularReflectionMapping;scene.environment=hdr;scene.environmentIntensity=.82;}
+   })
+  ]);
+  const station=assets.station,train=assets.train,track=assets.track;
+  const mats=await materialJobs;
   if(mats[0].status==='fulfilled')asphaltMat=mats[0].value;
   if(mats[1].status==='fulfilled')concreteMat=mats[1].value;
-  setLoad(64,'LOADING CHARACTERS / CITY / CINEMATIC PROPS · 64%');
-  const optional=await Promise.all([
-   loadModel('signal',MODEL.signal),loadModel('signalBox',MODEL.signalBox),
-   loadModel('male',MODEL.male),loadModel('female',MODEL.female),
-   loadModel('office',MODEL.office),loadModel('apartment',MODEL.apartment),
-   loadModel('taxi',MODEL.taxi),loadModel('lamp',MODEL.lamp),loadModel('bench',MODEL.bench),
-   loadModel('planter',MODEL.planter),loadModel('tower',MODEL.tower),loadModel('diner',MODEL.diner)
-  ]);
-  setLoad(82,'BUILDING THE WALKABLE WORLD · 82%');
-  const hdr=await new UltraHDRLoader().loadAsync('https://tevy.dev/skies/storm-clouds/v1/2k.jpg').catch(e=>{console.warn('HDR sky unavailable',e);return null;});
-  if(hdr){hdr.mapping=THREE.EquirectangularReflectionMapping;scene.environment=hdr;scene.environmentIntensity=.82;}
+  setLoad(84,'BUILDING THE WALKABLE CINEMATIC WORLD · 84%');
   if(!station||!train||!track){
    $('errorText').style.display='block';
-   $('errorText').textContent='部分真实模型暂时没有加载成功。请刷新页面；若网络拦截 tevy.dev，请换一个网络环境。';
+   $('errorText').textContent='部分外部模型未能加载，已自动使用内置场景继续启动。若画面不完整，请检查网络后刷新。';
   }
   buildWorld();
   setLoad(100,'3D WORLD READY · ENTER THE STORY');
-  await new Promise(r=>setTimeout(r,350));
-  $('loading').classList.add('hide');setTimeout(()=>$('loading').style.display='none',700);
+  await new Promise(r=>setTimeout(r,250));
+  $('loading').classList.add('hide');setTimeout(()=>$('loading').style.display='none',650);
   updateHUD();
  }catch(e){
   console.error(e);setLoad(100,'SCENE INITIALIZATION FAILED');
-  $('errorText').style.display='block';$('errorText').textContent='场景初始化失败：'+(e?.message||'未知错误')+'。请刷新页面重试。';
+  $('errorText').style.display='block';
+  $('errorText').textContent='场景初始化失败：'+(e?.message||'未知错误')+'。请刷新页面重试。';
  }
 }
 
@@ -893,7 +848,10 @@ function animate(){
  for(const item of interactables){if(item.marker.visible)item.marker.rotation.y=t*.55;}
  volumetricBeams.forEach(b=>{b.material.uniforms.uTime.value=t;});
  filmPass.uniforms.uTime.value=t;
- composer.render();
+ if(postprocessingEnabled){
+  try{composer.render();}
+  catch(e){console.warn('Post-processing disabled; falling back to direct rendering:',e);postprocessingEnabled=false;renderer.render(scene,camera);}
+ }else renderer.render(scene,camera);
 }
 camera.position.copy(player.position);camera.position.y=1.68;
 boot();

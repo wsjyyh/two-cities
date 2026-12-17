@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>双城成行｜v6.0《第七位乘客》· 全屏电影视觉版</title>
+<title>双城成行｜v6.1《第七位乘客》· 夜景 HDR 背景版</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 {
@@ -148,7 +148,7 @@ main{position:relative;flex:1;min-height:0;padding:13px 16px 10px;display:flex;f
 .guide-hint{font:11px/1.7 monospace;color:#b6c3c3;padding:6px 2px}
 @media(max-width:800px){.header-right{gap:3px}.header-right button{font-size:8px;padding:5px 6px}.guide-row{padding:7px}.guide-row button{min-width:68px;padding:7px}}
 
-/* v6.0 — full-bleed cinematic presentation */
+/* v6.1 — full-bleed cinematic presentation with visible HDR backdrops */
 :root{--cinema-bar:max(28px,calc((100vh - 100vw / 2.39) / 2))}
 html,body,#app{width:100%;height:100%;background:#020508}
 .app{position:fixed;inset:0;display:block;height:100%;overflow:hidden;background:#020508}
@@ -223,8 +223,8 @@ main{position:absolute;inset:0;padding:0;display:block;min-height:0}
 <body>
 <div class="app" id="app">
 <header>
- <div class="brand"><div class="mark">双</div><div><strong>双城成行</strong><small>TWO CITIES · CINEMATIC EDITION · v6.0</small></div></div>
- <div class="header-status"><b>● CINEMATIC REALTIME · V6.0</b>　宽银幕构图 · 电影布光 · PBR 材质 · 景深镜头</div>
+ <div class="brand"><div class="mark">双</div><div><strong>双城成行</strong><small>TWO CITIES · CINEMATIC EDITION · v6.1</small></div></div>
+ <div class="header-status"><b>● CINEMATIC REALTIME · V6.1</b>　宽银幕构图 · 电影布光 · PBR 材质 · 景深镜头</div>
  <div class="header-right"><a href="./cinematic-v2.html?rev=e499ec3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1px solid #d7bd8d;background:linear-gradient(135deg,#8a6840,#3b3026);color:#f8ead0;padding:8px 12px;border-radius:3px;font-size:11px;text-decoration:none;white-space:nowrap">电影质感强化版 · 可行走 3D ↗</a><button id="roleSwitch">切换至林澄 · B</button><button id="caseBtn">案卷推理 0/3</button><button id="clueBtn">共同线索 0/9</button><button id="guideBtn">场景调查清单</button><button id="qualityBtn">电影画质 ON</button><button id="soundBtn">环境声 ON</button><button id="fullscreenBtn">全屏体验</button><button id="resetBtn">重启电影</button></div>
 </header>
 <main>
@@ -266,7 +266,7 @@ main{position:absolute;inset:0;padding:0;display:block;min-height:0}
      <div class="role-card"><strong>A · 顾屿</strong><small>独立第一视角 / 声音档案修复师<br>曾与沈知微整理旧站广播档案；擅长声纹、频率与影像反光。<br>WASD / 方向键移动 · Shift 奔跑 · E 调查 · F 手电筒</small></div>
      <div class="role-card"><strong>B · 林澄</strong><small>独立第一视角 / 信号检修员<br>曾受沈知微指导的信号检修员；熟悉门禁、备用线路与站房结构。<br>WASD / 方向键移动 · Shift 奔跑 · E 调查 · F 手电筒</small></div>
     </div>
-    <div class="instructions">这是 v6.0 全屏电影视觉版：宽银幕构图、低填充高反差电影布光、分场景 HDR 环境反射、真实木材/墙面/混凝土 PBR 纹理、体积光束、镜头景深与胶片调色。顾屿、林澄的三场景调查、证据链、证人质询和双结局均予以保留。这是第一视角 3D 导演试玩：WASD 移动、按住鼠标拖动或滑动屏幕环顾、Shift 奔跑、E 调查；移动带有惯性与脚步节奏，奔跑时视野会自然拉开；采用电影镜头、真实边缘倒角、PBR反射环境、柔和高光、细颗粒、宽银幕遮幅与分层环境声；每次只呈现一位主角的完整视野，使用顶部“切换主角”在顾屿与林澄之间交接；两人的私密线索、位置与行动状态彼此独立，但共同推动同一条剧情。此页暂为本机模拟，跨设备同步与实时语音不在本次预览中冒充完成。</div>
+    <div class="instructions">这是 v6.1 全屏电影视觉版：宽银幕构图、低填充高反差电影布光；工作室窗外、站台远景和候车室窗外分别使用真实夜景 HDR 背景，兼作 PBR 反射环境；另有真实木材/墙面/混凝土纹理、体积光束、镜头景深与胶片调色。顾屿、林澄的三场景调查、证据链、证人质询和双结局均予以保留。这是第一视角 3D 导演试玩：WASD 移动、按住鼠标拖动或滑动屏幕环顾、Shift 奔跑、E 调查；移动带有惯性与脚步节奏，奔跑时视野会自然拉开；采用电影镜头、真实边缘倒角、PBR反射环境、柔和高光、细颗粒、宽银幕遮幅与分层环境声；每次只呈现一位主角的完整视野，使用顶部“切换主角”在顾屿与林澄之间交接；两人的私密线索、位置与行动状态彼此独立，但共同推动同一条剧情。此页暂为本机模拟，跨设备同步与实时语音不在本次预览中冒充完成。</div>
     <button class="primary" id="startBtn">进入这部电影</button>
    </div>
   </div>
@@ -1705,15 +1705,22 @@ function loadNightEnvironment(){
   const loader=new RGBELoader();
   const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/'+asset+'_'+resolution+'.hdr';
   loader.load(url,hdr=>{
+   hdr.mapping=THREE.EquirectangularReflectionMapping;
    const pmrem=new THREE.PMREMGenerator(renderer);
    const env=pmrem.fromEquirectangular(hdr).texture;
-   targetScenes.forEach(scene=>{scene.environment=env;scene.environmentIntensity=intensity});
-   hdr.dispose();pmrem.dispose();
-   console.info('[Two Cities] HDR environment loaded:',asset);
-  },undefined,error=>console.warn('[Two Cities] HDRI unavailable:',asset,error));
+   targetScenes.forEach(scene=>{
+    scene.environment=env;scene.environmentIntensity=intensity;
+    // Keep the original equirectangular HDR for the visible world background;
+    // the PMREM texture is reserved for physically based material reflections.
+    scene.background=hdr;scene.backgroundIntensity=Math.min(.72,intensity*.78);scene.backgroundBlurriness=0;
+   });
+   pmrem.dispose();
+   console.info('[Two Cities] HDR reflection + visible background loaded:',asset);
+  },undefined,error=>console.warn('[Two Cities] HDRI unavailable; procedural background retained:',asset,error));
  };
+ applyHDR('shanghai_bund',[scenes.studio],.66);
  applyHDR('dresden_station_night',[scenes.station],.82);
- applyHDR('zwinger_night',[scenes.studio,scenes.waiting],.58);
+ applyHDR('zwinger_night',[scenes.waiting],.55);
 }
 
 function start(){

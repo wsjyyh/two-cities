@@ -9,7 +9,7 @@
 {
   "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    "three/addons/": "three/addons/"
   }
 }
 </script>
@@ -248,18 +248,18 @@ main{position:relative;flex:1;min-height:0;padding:13px 16px 10px;display:flex;f
 <script type="module">
 let THREE;
 try{
- THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+ THREE=await import('three');
  const [
   roundedModule, roomEnvironmentModule, composerModule, renderPassModule,
   bloomModule, shaderPassModule, outputPassModule
  ] = await Promise.all([
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js'),
-  import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js')
+  import('three/addons/geometries/RoundedBoxGeometry.js'),
+  import('three/addons/environments/RoomEnvironment.js'),
+  import('three/addons/postprocessing/EffectComposer.js'),
+  import('three/addons/postprocessing/RenderPass.js'),
+  import('three/addons/postprocessing/UnrealBloomPass.js'),
+  import('three/addons/postprocessing/ShaderPass.js'),
+  import('three/addons/postprocessing/OutputPass.js')
  ]);
  var RoundedBoxGeometry=roundedModule.RoundedBoxGeometry;
  var RoomEnvironment=roomEnvironmentModule.RoomEnvironment;

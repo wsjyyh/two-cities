@@ -1705,15 +1705,22 @@ function loadNightEnvironment(){
   const loader=new RGBELoader();
   const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/'+asset+'_'+resolution+'.hdr';
   loader.load(url,hdr=>{
+   hdr.mapping=THREE.EquirectangularReflectionMapping;
    const pmrem=new THREE.PMREMGenerator(renderer);
    const env=pmrem.fromEquirectangular(hdr).texture;
-   targetScenes.forEach(scene=>{scene.environment=env;scene.environmentIntensity=intensity});
-   hdr.dispose();pmrem.dispose();
-   console.info('[Two Cities] HDR environment loaded:',asset);
-  },undefined,error=>console.warn('[Two Cities] HDRI unavailable:',asset,error));
+   targetScenes.forEach(scene=>{
+    scene.environment=env;scene.environmentIntensity=intensity;
+    // Keep the original equirectangular HDR for the visible world background;
+    // the PMREM texture is reserved for physically based material reflections.
+    scene.background=hdr;scene.backgroundIntensity=Math.min(.72,intensity*.78);scene.backgroundBlurriness=0;
+   });
+   pmrem.dispose();
+   console.info('[Two Cities] HDR reflection + visible background loaded:',asset);
+  },undefined,error=>console.warn('[Two Cities] HDRI unavailable; procedural background retained:',asset,error));
  };
+ applyHDR('shanghai_bund',[scenes.studio],.66);
  applyHDR('dresden_station_night',[scenes.station],.82);
- applyHDR('zwinger_night',[scenes.studio,scenes.waiting],.58);
+ applyHDR('zwinger_night',[scenes.waiting],.55);
 }
 
 function start(){

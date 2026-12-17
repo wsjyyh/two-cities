@@ -30,6 +30,14 @@ jobs:
           duplicates = sorted({item for item in ids if ids.count(item) > 1})
           if duplicates:
               raise SystemExit("duplicate HTML ids: " + ", ".join(duplicates))
-          print("HTML IDs:", len(ids), "unique")
+          required = ["qualityToggle", "soundToggle", "mobileFlash", "clueBStatus", "startBtn"]
+          missing = [item for item in required if item not in ids]
+          if missing:
+              raise SystemExit("missing required controls: " + ", ".join(missing))
+          required_features = ["makeSignalPanel", "clueBSignal", "signalLockoutUntil", "startAmbience", "toggleFlashlight"]
+          absent = [item for item in required_features if item not in page]
+          if absent:
+              raise SystemExit("missing v3 feature: " + ", ".join(absent))
+          print("HTML IDs:", len(ids), "unique; v3 feature markers:", len(required_features))
           PY
           node --check /tmp/cinematic-v3.mjs

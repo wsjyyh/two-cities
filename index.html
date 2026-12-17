@@ -277,6 +277,8 @@ try{
 const $=id=>document.getElementById(id);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mats={};
+const lowPowerDevice=window.innerWidth<800||(navigator.hardwareConcurrency||8)<=4;
+const SHADOW_MAP_SIZE=lowPowerDevice?1024:2048;
 function mat(color,rough=.72,metal=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
 function box(parent,w,h,d,material,x,y,z,opts={}){
  const minDim=Math.min(w,h,d),radius=opts.square?0:Math.min(.045,minDim*.20);
@@ -329,7 +331,7 @@ function lightRoom(scene,ambient='#b8d0df',hemi=1.05){
  // Broad fill first: the world must remain readable even away from practical lamps.
  scene.add(new THREE.HemisphereLight(ambient,'#35434a',hemi*.82));
  scene.add(new THREE.AmbientLight('#dce8e7',.19));
- const key=new THREE.DirectionalLight('#f5e8d2',1.72);key.position.set(-4,9,6);key.castShadow=true;key.shadow.mapSize.set(3072,3072);key.shadow.camera.left=-22;key.shadow.camera.right=22;key.shadow.camera.top=22;key.shadow.camera.bottom=-22;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
+ const key=new THREE.DirectionalLight('#f5e8d2',1.72);key.position.set(-4,9,6);key.castShadow=true;key.shadow.mapSize.set(SHADOW_MAP_SIZE,SHADOW_MAP_SIZE);key.shadow.camera.left=-22;key.shadow.camera.right=22;key.shadow.camera.top=22;key.shadow.camera.bottom=-22;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
  const windowFill=new THREE.DirectionalLight('#9dc8dc',.42);windowFill.position.set(0,4,-8);scene.add(windowFill);
 }
 function point(scene,color,intensity,range,x,y,z){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=false;scene.add(l);return l}
@@ -713,8 +715,10 @@ function buildWaiting(){
 const studioBuilt=buildStudio();scenes.studio=studioBuilt;scenes.station=buildStation();const waitingBuilt=buildWaiting();scenes.waiting=waitingBuilt.scene;
 for(const scene of Object.values(scenes))scene.updateMatrixWorld(true);
 
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,(window.innerWidth<800?1.25:1.85)));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
+catch(error){const opening=document.getElementById('opening');if(opening){opening.classList.remove('hidden');opening.innerHTML='<div class="card"><div class="kicker">WEBGL NOT AVAILABLE</div><h1>这台设备暂时无法启动 3D 场景</h1><p class="lead">请使用最新版 Chrome、Edge 或 Safari，并开启硬件加速后重试。若仍无法启动，请换用支持 WebGL 的设备。</p></div>';}throw error;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.2:1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.20;
 renderer.setClearColor('#203845',1);
 $('canvasA').remove();$('canvasB').remove();renderer.domElement.id='sharedCanvas';renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:1;pointer-events:auto;z-index:1';
@@ -1357,9 +1361,16 @@ function resize(){
  const r=$('dual').getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);composer.setSize(W,H);filmPass.uniforms.uResolution.value.set(W,H);
  for(const p of Object.values(players)){p.camera.aspect=W/Math.max(1,H);p.camera.updateProjectionMatrix()}
 }
+function attachActiveCamera(p){
+ const activeScene=scenes[p.scene]||scenes.studio;
+ for(const other of Object.values(players)){if(other!==p&&other.camera.parent)other.camera.parent.remove(other.camera);}
+ if(p.camera.parent!==activeScene){if(p.camera.parent)p.camera.parent.remove(p.camera);activeScene.add(p.camera);}
+ p.camera.updateMatrixWorld(true);
+ return activeScene;
+}
 function render(){
  requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.04);
- const p=players[activeRole];const inCinematic=updateCinematic();if(!inCinematic)movePlayer(p,dt);const desiredFov=inCinematic?52:(state.dialogOpen?49:(p.keys.ShiftLeft||p.keys.ShiftRight?67:(p.focus?55:60)));p.camera.fov=THREE.MathUtils.damp(p.camera.fov,desiredFov,4.2,dt);p.camera.updateProjectionMatrix();updateRain(dt);updateFlashlights();updateHands(dt);
+ const p=players[activeRole],activeScene=attachActiveCamera(p);const inCinematic=updateCinematic();if(!inCinematic)movePlayer(p,dt);const desiredFov=inCinematic?52:(state.dialogOpen?49:(p.keys.ShiftLeft||p.keys.ShiftRight?67:(p.focus?55:60)));p.camera.fov=THREE.MathUtils.damp(p.camera.fov,desiredFov,4.2,dt);p.camera.updateProjectionMatrix();updateRain(dt);updateFlashlights();updateHands(dt);
  const train=scenes.station.userData.train;
  if(train&&train.userData.headBeams){const approach=state.handshake&&!state.trainArrived?1:state.trainArrived?.62:0;for(const beam of train.userData.headBeams)beam.material.opacity=.018+approach*.055;}
  if(train&&state.handshake&&!state.trainArrived){
@@ -1385,14 +1396,13 @@ function render(){
    p.camera.position.x+=Math.sin(clock.elapsedTime*18)*.016*rumble;
    p.camera.position.y+=Math.sin(clock.elapsedTime*23)*.010*rumble;
   }
-  p.camera.rotation.set(p.pitch,p.yaw,sway*.72,'YXZ');update(p);
+  p.camera.rotation.set(p.pitch,p.yaw,sway*.72,'YXZ');p.camera.updateMatrixWorld(true);update(p);
  }else{p.focus=null;$('singlePrompt').classList.remove('show');}
  // Subtle physical drawer movement and tape reel rotation remain in the real 3D scene.
  const drawer=studioBuilt.userData.drawerGroup;drawer.position.z=THREE.MathUtils.damp(drawer.position.z,state.drawerOpen?-.26:-.78,8,dt);
  for(const r of studioBuilt.userData.reels||[])r.rotation.z+=dt*1.1;
  for(const drop of studioBuilt.userData.rainStreaks||[]){drop.mesh.position.y-=drop.speed*dt;if(drop.mesh.position.y<2.22)drop.mesh.position.y=5.15;}
  filmPass.uniforms.uTime.value=clock.elapsedTime;
- const activeScene=p.scene==='studio'?scenes.studio:p.scene==='station'?scenes.station:scenes.waiting;
  renderPass.scene=activeScene;renderPass.camera=p.camera;renderer.setScissorTest(false);composer.render(dt);
  if(state.signalSentAt&&performance.now()-state.signalSentAt>12000){state.signalSentAt=0;showToast('确认窗口结束，请顾屿重新发送脉冲。');updateHUD()}
  if(state.bypass&&performance.now()-state.bypassAt>15000){state.bypass=false;state.sequence=[];waitingBuilt.lever.rotation.z=-.45;showToast('旁路保持超时，顾屿需要重新压住。');updateHUD()}

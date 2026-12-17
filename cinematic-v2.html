@@ -246,6 +246,7 @@ const roles={
  B:{name:'林澄',kicker:'林澄视角 · 站台 03',title:'调出广播记录',text:'你在站台边。走到控制台，调出被删除的广播记录。',subtitle:'“记录里只有六名乘客，可我听见了七个人的脚步声。”',spawn:new THREE.Vector3(-4.55,.82,-4),yaw:0,pitch:-.02}
 };
 let activeRole='A',started=false,controlsEnabled=false,intro=null,modalMode=null,toastTimer=0,trainRoot=null,trainFinalZ=-12,trainStartZ=-44,trainStopped=false,trainArrivalTime=0,trainDoors=[];
+let cameraShotState=null;
 let yaw=roles.A.yaw,pitch=roles.A.pitch;
 const player={position:roles.A.spawn.clone(),floor:0,velocity:new THREE.Vector3()};
 const keyState={};
@@ -611,15 +612,40 @@ function makeConsole(){
 }
 function makeSuitcase(){
  const group=new THREE.Group();group.position.set(-4.15,.85,-23);
- const shell=new THREE.Mesh(new RoundedBoxGeometry(.72,.48,.34,6,.055),new THREE.MeshStandardMaterial({color:0x4a3930,metalness:.28,roughness:.56}));
- shell.position.y=.25;group.add(shell);
- const trim=new THREE.MeshStandardMaterial({color:0x9a8059,metalness:.75,roughness:.3});
+ const leather=new THREE.MeshPhysicalMaterial({color:0x40302a,metalness:.12,roughness:.48,clearcoat:.18,clearcoatRoughness:.36,bumpMap:makeMicroBumpTexture(151,1.2,1),bumpScale:.008});
+ const lining=new THREE.MeshStandardMaterial({color:0x39252a,roughness:.86});
+ const brass=new THREE.MeshStandardMaterial({color:0xa18458,metalness:.82,roughness:.28});
+ const base=new THREE.Mesh(new RoundedBoxGeometry(.72,.26,.34,6,.045),leather);
+ base.position.y=.14;group.add(base);
+ const inner=new THREE.Mesh(new RoundedBoxGeometry(.66,.025,.28,4,.018),lining);
+ inner.position.set(0,.278,0);group.add(inner);
+ const lidPivot=new THREE.Group();lidPivot.position.set(0,.27,-.15);group.add(lidPivot);
+ const lid=new THREE.Mesh(new RoundedBoxGeometry(.72,.2,.34,6,.045),leather);
+ lid.position.set(0,.1,.15);lidPivot.add(lid);
+ const innerLid=new THREE.Mesh(new RoundedBoxGeometry(.65,.018,.275,4,.014),lining);
+ innerLid.position.set(0,.006,.15);lidPivot.add(innerLid);
+ const piping=new THREE.Mesh(new THREE.BoxGeometry(.66,.018,.018),brass);
+ piping.position.set(0,.265,.165);group.add(piping);
  for(const x of [-.27,.27]){
-  const latch=addLocalBox(group,.055,.09,.035,trim,x,.25,.19);
-  const rivet=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),trim);rivet.position.set(x,.25,.215);group.add(rivet);
+  const latch=addLocalBox(group,.055,.075,.035,brass,x,.245,.18);
+  const rivet=new THREE.Mesh(new THREE.SphereGeometry(.022,12,10),brass);rivet.position.set(x,.25,.205);group.add(rivet);
+  const corner=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),brass);corner.scale.set(1,.55,.55);corner.position.set(x,.055,.145);group.add(corner);
  }
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,18,Math.PI),trim);handle.position.set(0,.52,0);handle.rotation.z=Math.PI;group.add(handle);
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.44,.012),trim);stripe.position.set(0,.25,.177);group.add(stripe);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.145,.027,10,24,Math.PI),brass);
+ handle.position.set(0,.1,.315);handle.rotation.z=Math.PI;lidPivot.add(handle);
+ const envelope=new THREE.Mesh(new RoundedBoxGeometry(.34,.025,.22,4,.012),new THREE.MeshStandardMaterial({color:0xd7c9aa,roughness:.82}));
+ envelope.position.set(0,.315,0);group.add(envelope);
+ const letterTexture=makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle='#d8c9a8';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#8c7655';ctx.lineWidth=8;ctx.strokeRect(18,18,w-36,h-36);
+  ctx.fillStyle='#493d32';ctx.textAlign='center';ctx.font='bold 48px serif';ctx.fillText('LINCHUAN',w/2,104);
+  ctx.font='28px monospace';ctx.fillText('23:17 · 未寄出的信',w/2,158);
+ },512,220);
+ const letter=new THREE.Mesh(new THREE.PlaneGeometry(.29,.12),new THREE.MeshBasicMaterial({map:letterTexture,side:THREE.DoubleSide}));
+ letter.rotation.x=-Math.PI/2;letter.position.set(0,.33,0);group.add(letter);
+ const seal=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),new THREE.MeshPhysicalMaterial({color:0x762d2b,roughness:.32,clearcoat:.5}));
+ seal.position.set(.11,.35,.035);group.add(seal);
+ group.userData.lidPivot=lidPivot;
  scene.add(group);return group;
 }
 function addLocalBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;}
@@ -749,7 +775,57 @@ function openModal(mode){
  $('modal').classList.add('show');
  if(mode==='case')setTimeout(()=>$('codeInput').focus(),60);
 }
-function closeModal(){$('modal').classList.remove('show');modalMode=null;updateHUD();}
+function closeModal(){
+ $('modal').classList.remove('show');
+ if(!cameraShotState){modalMode=null;updateHUD();return;}
+ const saved=cameraShotState;
+ const fromPosition=camera.position.clone(),fromQuaternion=camera.quaternion.clone(),fromFov=camera.fov;
+ const start=performance.now(),duration=760;
+ controlsEnabled=false;modalMode='returning';
+ function returnFrame(now){
+  const raw=Math.min(1,(now-start)/duration),t=THREE.MathUtils.smoothstep(raw,0,1);
+  camera.position.lerpVectors(fromPosition,saved.position,t);
+  camera.quaternion.slerpQuaternions(fromQuaternion,saved.quaternion,t);
+  camera.fov=THREE.MathUtils.lerp(fromFov,saved.fov,t);camera.updateProjectionMatrix();
+  if(bokehPass)bokehPass.uniforms.focus.value=Math.max(1,camera.position.distanceTo(saved.position));
+  if(raw<1)requestAnimationFrame(returnFrame);
+  else{
+   camera.position.copy(saved.position);camera.quaternion.copy(saved.quaternion);
+   camera.fov=saved.fov;camera.updateProjectionMatrix();
+   cameraShotState=null;modalMode=null;controlsEnabled=true;
+   if(bokehPass){bokehPass.enabled=false;bokehPass.uniforms.aperture.value=0;}
+   $('cinemaBars').classList.remove('active');updateHUD();
+  }
+ }
+ requestAnimationFrame(returnFrame);
+}
+function revealCaseLetter(){
+ $('modal').classList.remove('show');modalMode='caseOpening';controlsEnabled=false;
+ const caseObj=interactables.find(i=>i.id==='case');
+ if(!caseObj){openModal('letter');return;}
+ const pivot=caseObj.object.userData.lidPivot;
+ const bounds=new THREE.Box3().setFromObject(caseObj.object);
+ const center=bounds.getCenter(new THREE.Vector3());
+ const direction=camera.position.clone().sub(center).normalize();
+ const fromPosition=camera.position.clone(),fromFov=camera.fov;
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+ const fromTarget=camera.position.clone().addScaledVector(forward,2.5);
+ const target=center.clone().add(new THREE.Vector3(0,.28,0));
+ const endPosition=center.clone().addScaledVector(direction,1.05).add(new THREE.Vector3(0,.48,0));
+ const start=performance.now(),duration=1350;
+ function revealFrame(now){
+  const raw=Math.min(1,(now-start)/duration),t=THREE.MathUtils.smoothstep(raw,0,1);
+  const lidEase=1-Math.pow(1-t,3);
+  if(pivot)pivot.rotation.x=-1.12*lidEase;
+  camera.position.lerpVectors(fromPosition,endPosition,t);
+  camera.lookAt(fromTarget.clone().lerp(target,t));
+  camera.fov=THREE.MathUtils.lerp(fromFov,36,t);camera.updateProjectionMatrix();
+  if(bokehPass)bokehPass.uniforms.focus.value=Math.max(1,camera.position.distanceTo(target));
+  if(raw<1)requestAnimationFrame(revealFrame);
+  else{camera.position.copy(endPosition);camera.lookAt(target);openModal('letter');}
+ }
+ requestAnimationFrame(revealFrame);
+}
 function collectClue(which){
  if(which==='A')state.clueA=true;else state.clueB=true;
  closeModal();updateHUD();
@@ -762,8 +838,8 @@ function submitModal(){
  if(modalMode==='case'){
   if($('codeInput').value.trim()!=='2317'){showToast('密码不正确。车票给出 23，广播日志给出 17。');return;}
   state.caseOpen=true;
-  const caseObj=interactables.find(i=>i.id==='case');if(caseObj){caseObj.object.rotation.y=.16;caseObj.marker.visible=false;}
-  closeModal();updateHUD();openModal('letter');
+  const caseObj=interactables.find(i=>i.id==='case');if(caseObj)caseObj.marker.visible=false;
+  revealCaseLetter();
  }
 }
 function finishEnding(which){
@@ -783,6 +859,9 @@ function finishEnding(which){
 }
 function resetStory(){
  state.clueA=false;state.clueB=false;state.caseOpen=false;state.ending=null;
+ const caseObj=interactables.find(i=>i.id==='case');
+ if(caseObj?.object.userData.lidPivot)caseObj.object.userData.lidPivot.rotation.set(0,0,0);
+ cameraShotState=null;$('cinemaBars').classList.remove('active');
  $('modal').classList.remove('show');modalMode=null;activeRole='A';player.position.copy(roles.A.spawn);yaw=roles.A.yaw;pitch=roles.A.pitch;controlsEnabled=true;updateHUD();showToast('故事已重置。');
 }
 function getFloor(){return floorAt(player.position.x,player.position.z);}
@@ -813,6 +892,7 @@ function targetInView(item){
  return forward.dot(dir)>.76;
 }
 function updatePrompt(time){
+ if(!controlsEnabled||modalMode){nearestInteractable=null;$('prompt').style.display='none';return;}
  nearestInteractable=null;
  let best=99;
  for(const item of interactables){
@@ -833,11 +913,43 @@ function updatePrompt(time){
 function interact(){
  if(!controlsEnabled||modalMode)return;
  if(nearestInteractable){
-  if(nearestInteractable.id==='ticket')openModal('ticket');
-  else if(nearestInteractable.id==='log')openModal('log');
-  else if(nearestInteractable.id==='case')openModal('case');
+  if(nearestInteractable.id==='ticket')startClueShot('ticket');
+  else if(nearestInteractable.id==='log')startClueShot('log');
+  else if(nearestInteractable.id==='case')startClueShot('case');
  }else showToast('靠近线索并将视线对准它，再按 E 调查。');
 }
+function startClueShot(mode){
+ const item=interactables.find(x=>x.id===mode);
+ if(!item){openModal(mode);return;}
+ if(cameraShotState)return;
+ const bounds=new THREE.Box3().setFromObject(item.object);
+ const center=bounds.isEmpty()?item.position.clone():bounds.getCenter(new THREE.Vector3());
+ const size=bounds.isEmpty()?new THREE.Vector3(.5,.5,.5):bounds.getSize(new THREE.Vector3());
+ const direction=camera.position.clone().sub(center).normalize();
+ const distance=THREE.MathUtils.clamp(size.length()*1.05,.95,1.75);
+ const endPosition=center.clone().addScaledVector(direction,distance).add(new THREE.Vector3(0,.18,0));
+ const endTarget=center.clone().add(new THREE.Vector3(0,.04,0));
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+ const startTarget=camera.position.clone().addScaledVector(forward,3.0);
+ cameraShotState={position:camera.position.clone(),quaternion:camera.quaternion.clone(),fov:camera.fov};
+ controlsEnabled=false;modalMode='shot';
+ $('prompt').style.display='none';$('cinemaBars').classList.add('active');
+ const fromPosition=camera.position.clone(),fromFov=camera.fov;
+ const start=performance.now(),duration=1050;
+ if(bokehPass){bokehPass.enabled=!isMobile;bokehPass.uniforms.aperture.value=.00026;bokehPass.uniforms.maxblur.value=.006;}
+ function shotFrame(now){
+  const raw=Math.min(1,(now-start)/duration);
+  const t=THREE.MathUtils.smoothstep(raw,0,1);
+  camera.position.lerpVectors(fromPosition,endPosition,t);
+  camera.lookAt(startTarget.clone().lerp(endTarget,t));
+  camera.fov=THREE.MathUtils.lerp(fromFov,39,t);camera.updateProjectionMatrix();
+  if(bokehPass)bokehPass.uniforms.focus.value=Math.max(1,camera.position.distanceTo(endTarget));
+  if(raw<1)requestAnimationFrame(shotFrame);
+  else{camera.position.copy(endPosition);camera.lookAt(endTarget);openModal(mode);}
+ }
+ requestAnimationFrame(shotFrame);
+}
+
 function updateRain(dt){
  if(!rainPoints)return;
  const p=rainPoints.geometry.attributes.position.array;

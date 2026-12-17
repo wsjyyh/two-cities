@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>双城成行｜v5.1《第七位乘客》· 电影交互镜头样板· 电影化第一视角双主角互动电影</title>
+<title>双城成行｜v6.0《第七位乘客》· 全屏电影视觉版</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 {
@@ -148,14 +148,84 @@ main{position:relative;flex:1;min-height:0;padding:13px 16px 10px;display:flex;f
 .guide-hint{font:11px/1.7 monospace;color:#b6c3c3;padding:6px 2px}
 @media(max-width:800px){.header-right{gap:3px}.header-right button{font-size:8px;padding:5px 6px}.guide-row{padding:7px}.guide-row button{min-width:68px;padding:7px}}
 
+/* v6.0 — full-bleed cinematic presentation */
+:root{--cinema-bar:max(28px,calc((100vh - 100vw / 2.39) / 2))}
+html,body,#app{width:100%;height:100%;background:#020508}
+.app{position:fixed;inset:0;display:block;height:100%;overflow:hidden;background:#020508}
+header{position:absolute;z-index:20;left:0;right:0;top:0;height:68px;padding:12px 30px;border:0;background:linear-gradient(180deg,rgba(2,7,11,.94),rgba(2,7,11,.44) 62%,transparent);backdrop-filter:blur(3px)}
+.brand{opacity:.84}.brand .mark{width:28px;height:28px}
+.header-status{display:none}
+.header-right{gap:6px;max-width:76vw;justify-content:flex-end;flex-wrap:wrap}
+.header-right button,.header-right a{font:9px/1.2 monospace!important;letter-spacing:.08em;background:rgba(5,12,17,.62)!important;border-color:#d9c59b44!important;color:#e4d9c6!important;padding:7px 9px!important;backdrop-filter:blur(10px)}
+main{position:absolute;inset:0;padding:0;display:block;min-height:0}
+ .stagebar{position:absolute;z-index:5;left:32px;right:32px;top:78px;height:auto;padding:0;color:#d8d2c6;opacity:.78;text-shadow:0 2px 12px #000}
+.stagebar .chapter{font-size:13px;letter-spacing:.22em}
+.dual{position:absolute;inset:0;min-height:0;border:0;box-shadow:none;background:#020508}
+.dual:before{background:linear-gradient(180deg,rgba(2,7,11,.18),transparent 16%,transparent 78%,rgba(2,7,11,.28)),radial-gradient(ellipse at 50% 48%,transparent 40%,rgba(2,6,10,.36) 100%);mix-blend-mode:multiply}
+.dual:after{opacity:.055}
+#sharedCanvas{filter:contrast(1.075) saturate(1.045) brightness(.98)}
+ .single-top{top:calc(var(--cinema-bar) + 28px);left:34px;right:34px}
+.single-id{background:linear-gradient(90deg,rgba(3,9,13,.78),rgba(3,9,13,.12));border-left-color:#d4b27c}
+.single-location{background:rgba(3,9,13,.54);backdrop-filter:blur(8px)}
+ .single-bottom{left:34px;right:34px;bottom:calc(var(--cinema-bar) + 24px)}
+.single-objective{background:linear-gradient(90deg,rgba(3,9,13,.82),rgba(3,9,13,.30),transparent);border-left-color:#d5b57e}
+.single-count,.single-subtitle{background:rgba(3,9,13,.64);backdrop-filter:blur(8px)}
+.bottom{position:absolute;z-index:16;left:0;right:0;bottom:0;height:auto;min-height:68px;padding:14px 28px 20px;background:linear-gradient(0deg,rgba(1,4,7,.94),rgba(1,4,7,.42) 55%,transparent);pointer-events:none}
+.bottom .legend,.bottom .note{display:none}
+.bottom .actions{margin-left:auto;pointer-events:auto;justify-content:flex-end;gap:6px}
+.bottom .actions button{min-width:0;padding:8px 10px;font:9px monospace;letter-spacing:.04em;background:rgba(7,15,20,.78);border-color:#d7bd8d55}
+.bottom .actions button:disabled{display:none}
+.film-bars{opacity:.94}
+.film-bars:before,.film-bars:after{height:var(--cinema-bar);background:linear-gradient(180deg,#020407,#020407e8)}
+.dual.cinematic-active .film-bars{opacity:1}
+.lens-rain{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none;opacity:.32;mix-blend-mode:screen}
+.lens-rain:before,.lens-rain:after{content:"";position:absolute;inset:-12%;background:
+ radial-gradient(ellipse 2px 16px at 18% 27%,rgba(203,225,235,.20),transparent 72%),
+ radial-gradient(ellipse 3px 22px at 72% 18%,rgba(203,225,235,.16),transparent 72%),
+ radial-gradient(ellipse 2px 13px at 84% 63%,rgba(203,225,235,.17),transparent 72%),
+ radial-gradient(ellipse 4px 26px at 43% 78%,rgba(203,225,235,.12),transparent 72%),
+ radial-gradient(ellipse 2px 18px at 57% 42%,rgba(203,225,235,.13),transparent 72%);
+ filter:blur(1.4px);animation:lensDrift 18s ease-in-out infinite alternate}
+.lens-rain:after{transform:translate(3%,5%) scale(1.2);opacity:.5;animation-duration:26s;animation-direction:alternate-reverse}
+@keyframes lensDrift{from{translate:0 -1.2%}to{translate:0 1.8%}}
+.overlay{background:linear-gradient(90deg,rgba(2,7,11,.88),rgba(2,7,11,.45) 54%,rgba(2,7,11,.18)),radial-gradient(ellipse at 74% 44%,rgba(42,69,80,.32),rgba(2,7,11,.62) 72%);backdrop-filter:blur(1px)}
+.card{width:min(880px,94%);padding:clamp(24px,4vw,54px);border:0;background:linear-gradient(90deg,rgba(5,13,18,.86),rgba(5,13,18,.38) 72%,transparent);box-shadow:none}
+.card h1{font-size:clamp(42px,7vw,82px);letter-spacing:.22em;text-shadow:0 5px 30px #000}
+.card .lead{max-width:760px;color:#e0ddd4;font-size:clamp(13px,1.35vw,16px);line-height:2}
+.card .instructions{max-width:760px;color:#aab6b8;font-size:10px;line-height:1.9}
+.roles{max-width:680px}
+.role-card{background:rgba(5,13,18,.54);border-color:#d8c49b35;backdrop-filter:blur(8px)}
+.primary{background:linear-gradient(120deg,#d8bd88,#a17c4d);padding:13px 28px;letter-spacing:.2em}
+.dialog-card,.casebook-shell{backdrop-filter:blur(18px) saturate(.8)}
+@media(max-width:800px){
+ :root{--cinema-bar:3.8vh}
+ header{height:auto;min-height:54px;padding:8px 10px;align-items:flex-start}
+ .brand{display:none}
+ .header-right{max-width:100%;width:100%;gap:4px;justify-content:flex-end}
+ .header-right button,.header-right a{font-size:8px!important;padding:6px 7px!important}
+ .stagebar{top:64px;left:12px;right:12px}
+ .single-top{top:68px;left:12px;right:12px}
+ .single-bottom{left:12px;right:12px;bottom:84px}
+ .bottom{min-height:56px;padding:8px 9px 12px}
+ .bottom .actions{gap:4px;flex-wrap:wrap}
+ .bottom .actions button{font-size:8px;padding:6px 7px}
+ .card{padding:22px 18px;background:rgba(4,11,15,.72)}
+ .card h1{font-size:42px}
+ .card .lead{font-size:12px;line-height:1.8}
+ .roles{gap:7px;margin:14px 0}
+ .role-card{padding:9px}
+ .role-card small{font-size:9px}
+ .lens-rain{opacity:.18}
+ .film-bars:before,.film-bars:after{height:3.8vh}
+}
 </style>
 </head>
 <body>
 <div class="app" id="app">
 <header>
- <div class="brand"><div class="mark">双</div><div><strong>双城成行</strong><small>TWO CITIES · TWO PROTAGONISTS · v5.0</small></div></div>
- <div class="header-status"><b>● TRUE 3D / CINEMATIC LOOKDEV · v5.0</b>　电影视觉样板 · 第一人称探索 · 双主角本地导演试玩</div>
- <div class="header-right"><a href="./cinematic-v2.html?rev=e499ec3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1px solid #d7bd8d;background:linear-gradient(135deg,#8a6840,#3b3026);color:#f8ead0;padding:8px 12px;border-radius:3px;font-size:11px;text-decoration:none;white-space:nowrap">电影质感强化版 · 可行走 3D ↗</a><button id="roleSwitch">切换至林澄 · B</button><button id="caseBtn">案卷推理 0/3</button><button id="clueBtn">共同线索 0/9</button><button id="guideBtn">场景调查清单</button><button id="soundBtn">环境声 ON</button><button id="fullscreenBtn">全屏体验</button><button id="resetBtn">重启电影</button></div>
+ <div class="brand"><div class="mark">双</div><div><strong>双城成行</strong><small>TWO CITIES · CINEMATIC EDITION · v6.0</small></div></div>
+ <div class="header-status"><b>● CINEMATIC REALTIME · V6.0</b>　宽银幕构图 · 电影布光 · PBR 材质 · 景深镜头</div>
+ <div class="header-right"><a href="./cinematic-v2.html?rev=e499ec3" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1px solid #d7bd8d;background:linear-gradient(135deg,#8a6840,#3b3026);color:#f8ead0;padding:8px 12px;border-radius:3px;font-size:11px;text-decoration:none;white-space:nowrap">电影质感强化版 · 可行走 3D ↗</a><button id="roleSwitch">切换至林澄 · B</button><button id="caseBtn">案卷推理 0/3</button><button id="clueBtn">共同线索 0/9</button><button id="guideBtn">场景调查清单</button><button id="qualityBtn">电影画质 ON</button><button id="soundBtn">环境声 ON</button><button id="fullscreenBtn">全屏体验</button><button id="resetBtn">重启电影</button></div>
 </header>
 <main>
  <div class="stagebar"><span class="chapter" id="chapter">序幕 · 两座城市，同一场雨</span><span id="stageText">两人尚未接通检修频道</span></div>
@@ -170,7 +240,7 @@ main{position:relative;flex:1;min-height:0;padding:13px 16px 10px;display:flex;f
    <div class="move-row"><button data-move="KeyA" aria-label="向左">◀</button><button data-move="KeyS" aria-label="向后">▼</button><button data-move="KeyD" aria-label="向右">▶</button></div>
    <div class="mobile-actions"><button id="touchInteract">调查</button><button id="touchFlash">手电</button><button id="touchSprint" data-move="ShiftLeft">奔跑</button></div>
   </div>
-  <div class="film-bars" id="filmBars" aria-hidden="true"></div>
+  <div class="film-bars" id="filmBars" aria-hidden="true"></div><div class="lens-rain" aria-hidden="true"></div>
   <section class="view" id="viewA">
    <canvas id="canvasA"></canvas>
    <div class="view-head"><div class="identity"><div class="role">A</div><div><strong>顾屿</strong><small>湘潭 · 声音修复师</small></div></div><div class="location" id="locA">湘潭 / 修复工作室</div></div>
@@ -189,14 +259,14 @@ main{position:relative;flex:1;min-height:0;padding:13px 16px 10px;display:flex;f
   <div class="cut" id="cut"></div><div class="flash" id="flash"></div>
   <div class="overlay" id="opening">
    <div class="card">
-    <div class="kicker">23:17 · XIANGTAN / SHENZHEN · HEAVY RAIN</div>
+    <div class="kicker">CINEMATIC EDITION · 2.39:1 · 23:17</div>
     <h1>双城成行</h1>
     <p class="lead">三年前的台风夜，深圳第三站台东侧排水通道发生险情。夜班信号员沈知微与一名临时学徒的名字同时从值班记录中消失。官方报告称沈知微已于23:12乘末班车离开，但列车原始传感器显示23:29才真正发车。三年后，旧站房将在天亮后封闭改造，一盘没有寄件人的磁带把声音档案修复师顾屿和沈知微带过的检修学徒林澄重新引回现场。六名正式员工、一条被伪装的维修通道、三名说法互相矛盾的证人——你们要查清的，不只是沈知微去了哪里，还有那晚被从名单上抹掉的第七个人。</p>
     <div class="roles">
      <div class="role-card"><strong>A · 顾屿</strong><small>独立第一视角 / 声音档案修复师<br>曾与沈知微整理旧站广播档案；擅长声纹、频率与影像反光。<br>WASD / 方向键移动 · Shift 奔跑 · E 调查 · F 手电筒</small></div>
      <div class="role-card"><strong>B · 林澄</strong><small>独立第一视角 / 信号检修员<br>曾受沈知微指导的信号检修员；熟悉门禁、备用线路与站房结构。<br>WASD / 方向键移动 · Shift 奔跑 · E 调查 · F 手电筒</small></div>
     </div>
-    <div class="instructions">这是 v5.0 电影视觉样板：本轮先把顾屿的湘潭雨夜工作室做成统一美术标准，采用倒角实体、细节材质、环境反射、电影调色与克制高光；深圳站台和旧候车室保留完整剧情及交互，下一轮按同一资产标准升级。这是第一视角 3D 导演试玩：WASD 移动、按住鼠标拖动或滑动屏幕环顾、Shift 奔跑、E 调查；移动带有惯性与脚步节奏，奔跑时视野会自然拉开；采用电影镜头、真实边缘倒角、PBR反射环境、柔和高光、细颗粒、宽银幕遮幅与分层环境声；每次只呈现一位主角的完整视野，使用顶部“切换主角”在顾屿与林澄之间交接；两人的私密线索、位置与行动状态彼此独立，但共同推动同一条剧情。此页暂为本机模拟，跨设备同步与实时语音不在本次预览中冒充完成。</div>
+    <div class="instructions">这是 v6.0 全屏电影视觉版：宽银幕构图、低填充高反差电影布光、分场景 HDR 环境反射、真实木材/墙面/混凝土 PBR 纹理、体积光束、镜头景深与胶片调色。顾屿、林澄的三场景调查、证据链、证人质询和双结局均予以保留。这是第一视角 3D 导演试玩：WASD 移动、按住鼠标拖动或滑动屏幕环顾、Shift 奔跑、E 调查；移动带有惯性与脚步节奏，奔跑时视野会自然拉开；采用电影镜头、真实边缘倒角、PBR反射环境、柔和高光、细颗粒、宽银幕遮幅与分层环境声；每次只呈现一位主角的完整视野，使用顶部“切换主角”在顾屿与林澄之间交接；两人的私密线索、位置与行动状态彼此独立，但共同推动同一条剧情。此页暂为本机模拟，跨设备同步与实时语音不在本次预览中冒充完成。</div>
     <button class="primary" id="startBtn">进入这部电影</button>
    </div>
   </div>
@@ -252,7 +322,7 @@ try{
  const [
   roundedModule, roomEnvironmentModule, composerModule, renderPassModule,
   bloomModule, shaderPassModule, outputPassModule, gltfLoaderModule,
-  ktx2LoaderModule, meshoptModule, rgbeLoaderModule
+  ktx2LoaderModule, meshoptModule, rgbeLoaderModule, bokehModule
  ] = await Promise.all([
   import('three/addons/geometries/RoundedBoxGeometry.js'),
   import('three/addons/environments/RoomEnvironment.js'),
@@ -264,7 +334,8 @@ try{
   import('three/addons/loaders/GLTFLoader.js'),
   import('three/addons/loaders/KTX2Loader.js'),
   import('three/addons/libs/meshopt_decoder.module.js'),
-  import('three/addons/loaders/RGBELoader.js')
+  import('three/addons/loaders/RGBELoader.js'),
+  import('three/addons/postprocessing/BokehPass.js').catch(()=>null)
  ]);
  var RoundedBoxGeometry=roundedModule.RoundedBoxGeometry;
  var RoomEnvironment=roomEnvironmentModule.RoomEnvironment;
@@ -277,6 +348,7 @@ try{
  var KTX2Loader=ktx2LoaderModule.KTX2Loader;
  var MeshoptDecoder=meshoptModule.MeshoptDecoder;
  var RGBELoader=rgbeLoaderModule.RGBELoader;
+ var BokehPass=bokehModule?.BokehPass;
 }catch(err){
  const opening=document.getElementById('opening');
  if(opening){opening.classList.remove('hidden');opening.innerHTML='<div class="card"><div class="kicker">3D ENGINE NOT LOADED</div><h1>暂时无法载入场景</h1><p class="lead">游戏需要从网络加载 Three.js。请检查网络连接，或通过本地 HTTP 服务打开此页面后重试。</p></div>';}
@@ -337,17 +409,41 @@ function addRain(scene,count=650,area={x:15,y:9,z:16,cx:0,cy:4,cz:-1},color='#9e
  scene.add(points);rainSystems.push({points,vel,area});
 }
 function lightRoom(scene,ambient='#b8d0df',hemi=1.05){
- // Broad fill first: the world must remain readable even away from practical lamps.
- scene.add(new THREE.HemisphereLight(ambient,'#35434a',hemi*.82));
- scene.add(new THREE.AmbientLight('#dce8e7',.19));
- const key=new THREE.DirectionalLight('#f5e8d2',1.72);key.position.set(-4,9,6);key.castShadow=true;key.shadow.mapSize.set(SHADOW_MAP_SIZE,SHADOW_MAP_SIZE);key.shadow.camera.left=-22;key.shadow.camera.right=22;key.shadow.camera.top=22;key.shadow.camera.bottom=-22;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);
- const windowFill=new THREE.DirectionalLight('#9dc8dc',.42);windowFill.position.set(0,4,-8);scene.add(windowFill);
+ // Cinematic lighting ratio: restrained ambient fill, shaped cool key, warm practicals.
+ const sky=new THREE.HemisphereLight(ambient,'#111b22',hemi*.34);scene.add(sky);
+ scene.add(new THREE.AmbientLight('#c5d2d6',.055));
+ const key=new THREE.DirectionalLight('#d7e3eb',1.34);
+ key.position.set(-7,10,5);key.castShadow=true;
+ key.shadow.mapSize.set(SHADOW_MAP_SIZE,SHADOW_MAP_SIZE);
+ key.shadow.camera.left=-22;key.shadow.camera.right=22;key.shadow.camera.top=22;key.shadow.camera.bottom=-22;
+ key.shadow.camera.near=.5;key.shadow.camera.far=65;key.shadow.bias=-.00014;key.shadow.normalBias=.028;key.shadow.radius=3;
+ scene.add(key);
+ const windowFill=new THREE.DirectionalLight('#6e9db8',.24);windowFill.position.set(0,4,-8);scene.add(windowFill);
+ const warmRim=new THREE.DirectionalLight('#c58f5d',.24);warmRim.position.set(7,5,4);scene.add(warmRim);
 }
 function point(scene,color,intensity,range,x,y,z){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);l.castShadow=false;scene.add(l);return l}
 function practical(scene,x,y,z,color='#ffd59a',intensity=18,range=12){
  const bulbMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.25,roughness:.25});
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),bulbMat);bulb.position.set(x,y,z);scene.add(bulb);
  return point(scene,color,intensity,range,x,y,z);
+}
+function addVolumetricBeam(scene,from,to,color='#c6dbe8',opacity=.045,radius=1.8){
+ const delta=from.clone().sub(to),length=delta.length();
+ const geometry=new THREE.ConeGeometry(radius,length,32,1,true);
+ const material=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  uniforms:{uColor:{value:new THREE.Color(color)},uOpacity:{value:opacity},uTime:{value:0}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform vec3 uColor;uniform float uOpacity;uniform float uTime;varying vec2 vUv;
+   void main(){float vertical=smoothstep(0.0,.12,vUv.y)*(1.0-smoothstep(.70,1.0,vUv.y));float textureNoise=.88+.12*sin(vUv.x*68.0+uTime*.24);float alpha=uOpacity*vertical*textureNoise;gl_FragColor=vec4(uColor,alpha);}`
+ });
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.position.copy(from).add(to).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+ mesh.renderOrder=2;scene.add(mesh);
+ if(!scene.userData.cinematicBeams)scene.userData.cinematicBeams=[];
+ scene.userData.cinematicBeams.push(mesh);
+ return mesh;
 }
 function addPuddles(scene,count,bounds){
  const base=new THREE.MeshPhysicalMaterial({color:'#8fb5c0',roughness:.12,metalness:.28,transparent:true,opacity:.20,clearcoat:1,clearcoatRoughness:.06,depthWrite:false});
@@ -485,7 +581,10 @@ function buildStudio(){
  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.13,.31,.24,40,1,true),mat('#51412f',.34,.48,{side:THREE.DoubleSide}));shade.position.set(1.28,1.79,-1.25);shade.rotation.z=.18;s.add(shade);
  const diffuser=new THREE.Mesh(new THREE.CircleGeometry(.13,32),new THREE.MeshBasicMaterial({color:'#ffe2b4'}));diffuser.position.set(1.28,1.66,-1.25);diffuser.rotation.x=Math.PI/2;s.add(diffuser);
  const deskLight=practical(s,1.28,1.69,-1.25,'#ffd39a',21,8);
- const deskSpot=new THREE.SpotLight('#ffd6a0',34,7,Math.PI/4,.62,1.5);deskSpot.position.set(1.28,1.68,-1.25);deskSpot.target.position.set(.2,1.02,-1.6);s.add(deskSpot,deskSpot.target);
+ const deskSpot=new THREE.SpotLight('#ffd6a0',42,8,Math.PI/4,.68,1.5);deskSpot.position.set(1.28,1.68,-1.25);deskSpot.target.position.set(.2,1.02,-1.6);s.add(deskSpot,deskSpot.target);
+ addVolumetricBeam(s,V(1.28,1.66,-1.25),V(.15,.18,-1.65),'#f3c88e',.055,.48);
+ const windowSpot=new THREE.SpotLight('#8ebbd2',26,18,Math.PI/5,.78,1.8);windowSpot.position.set(0,5.0,-6.35);windowSpot.target.position.set(0,.35,-.1);s.add(windowSpot,windowSpot.target);
+ addVolumetricBeam(s,V(0,4.95,-6.3),V(0,.3,-.2),'#91bad0',.032,1.75);
  // Radio and antenna.
  const radio=new THREE.Group();radio.position.set(-2.0,1.27,-1.25);s.add(radio);
  box(radio,.9,.42,.58,mat('#283238',.4,.45),0,0,0);box(radio,.58,.19,.025,mat('#8c9b9b',.42,.2),-.08,.05,.3);
@@ -658,6 +757,10 @@ function buildStation(){
  box(s,1.8,.12,.12,mat('#c5b99e',.55),4.7,3.8,-10);
  addRain(s,1100,{x:28,y:10,z:62,cx:0,cy:5,cz:-17},'#b4cad5');
  practical(s,4.4,4,-7,'#ffdcaa',16,15);practical(s,-12,3,-23,'#92d4f2',8,18);
+ for(const z of [-8,-24,-40]){
+  const shaft=new THREE.SpotLight('#b9d5e4',46,22,Math.PI/7,.76,1.7);shaft.position.set(0,6.45,z);shaft.target.position.set(0,.15,z-1.8);s.add(shaft,shaft.target);
+  addVolumetricBeam(s,V(0,6.38,z),V(0,.18,z-1.8),'#bfd8e4',.052,2.15);
+ }
  // Distant city blocks and lit windows make the station feel connected to a real city.
  for(let i=0;i<11;i++){const x=-23+i*4.6,h=5+((i*7)%9);box(s,2.9,h,1.1,mat(i%2?'#536b75':'#435c69',.86,.12),x,h/2,-53,{cast:false});for(let y=1.2;y<h-1;y+=1.45)for(const side of [-.72,.72])box(s,.26,.42,.025,new THREE.MeshBasicMaterial({color:(i+y)%3?'#d9bd83':'#78b8d5'}),x+side,y,-52.4,{cast:false});}
  addSign(s,'末班车 · 23:42',3.2,2.72,-2.34,1.55,.38,0,'#e4d6b7','#23434d');
@@ -729,8 +832,8 @@ for(const scene of Object.values(scenes))scene.updateMatrixWorld(true);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
 catch(error){const opening=document.getElementById('opening');if(opening){opening.classList.remove('hidden');opening.innerHTML='<div class="card"><div class="kicker">WEBGL NOT AVAILABLE</div><h1>这台设备暂时无法启动 3D 场景</h1><p class="lead">请使用最新版 Chrome、Edge 或 Safari，并开启硬件加速后重试。若仍无法启动，请换用支持 WebGL 的设备。</p></div>';}throw error;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.35:2.0));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.0:1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
 renderer.setClearColor('#203845',1);
 $('canvasA').remove();$('canvasB').remove();renderer.domElement.id='sharedCanvas';renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:1;pointer-events:auto;z-index:1';
 $('dual').appendChild(renderer.domElement);
@@ -746,21 +849,32 @@ pmremGenerator.dispose();roomEnvironment.dispose?.();
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(scenes.studio,new THREE.PerspectiveCamera(60,1,.1,100));
 composer.addPass(renderPass);
-const bloomPass=new UnrealBloomPass(new THREE.Vector2(1,1),.14,.24,.90);
+const bloomPass=new UnrealBloomPass(new THREE.Vector2(1,1),.23,.32,.82);
 composer.addPass(bloomPass);
 const filmPass=new ShaderPass({
  uniforms:{tDiffuse:{value:null},uTime:{value:0},uResolution:{value:new THREE.Vector2(1,1)}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime;uniform vec2 uResolution;varying vec2 vUv;
  void main(){
-  vec3 c=texture2D(tDiffuse,vUv).rgb;
+  vec2 radial=vUv-vec2(.5);
+  float edge=smoothstep(.12,.78,length(radial));
+  float ca=.00075*edge;
+  float rr=texture2D(tDiffuse,vUv+radial*ca).r;
+  float gg=texture2D(tDiffuse,vUv).g;
+  float bb=texture2D(tDiffuse,vUv-radial*ca).b;
+  vec3 c=vec3(rr,gg,bb);
   float l=dot(c,vec3(.2126,.7152,.0722));
-  c*=mix(vec3(.91,.97,1.04),vec3(1.055,1.005,.94),smoothstep(.16,.82,l)*.34);
-  c=(c-.5)*1.045+.5;
-  float d=distance(vUv,vec2(.5));
-  float vig=smoothstep(.18,.82,d)*.18;
-  float grain=fract(sin(dot(gl_FragCoord.xy+uTime*37.0,vec2(12.9898,78.233)))*43758.5453)-.5;
-  c*=1.0-vig;c+=grain*.012;
+  float shadowMask=1.0-smoothstep(.08,.62,l);
+  float highlightMask=smoothstep(.58,.94,l);
+  c*=mix(vec3(.84,.94,1.08),vec3(1.035,1.005,.965),highlightMask*.72);
+  c=mix(c,c*vec3(.90,.97,1.08),shadowMask*.22);
+  c=(c-.48)*1.105+.48;
+  float halation=smoothstep(.78,1.0,l)*.055;
+  c+=vec3(1.0,.56,.28)*halation;
+  float d=length(radial);
+  float vig=smoothstep(.20,.82,d)*.24;
+  float grain=fract(sin(dot(gl_FragCoord.xy+uTime*41.0,vec2(12.9898,78.233)))*43758.5453)-.5;
+  c*=1.0-vig;c+=grain*.009;
   gl_FragColor=vec4(c,1.0);
  }`
 });
@@ -773,9 +887,15 @@ let W=0,H=0;
 const clock=new THREE.Clock(),raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0);
 let activeRole='A';
 const players={
- A:{id:'A',name:'顾屿',scene:'studio',camera:new THREE.PerspectiveCamera(60,1,.1,90),pos:V(0,1.68,4.5),yaw:0,pitch:-.05,keys:{},velocity:new THREE.Vector3(),bob:0,flash:false,clues:new Set(),focus:null,subtitle:'雨声敲在窗上。录音机的指示灯亮着。',ready:false},
- B:{id:'B',name:'林澄',scene:'station',camera:new THREE.PerspectiveCamera(60,1,.1,110),pos:V(1.5,1.68,8),yaw:0,pitch:-.05,keys:{},velocity:new THREE.Vector3(),bob:0,flash:false,clues:new Set(),focus:null,subtitle:'广播重复着同一句话，像一段被卡住的旧录音。',ready:false}
+ A:{id:'A',name:'顾屿',scene:'studio',camera:new THREE.PerspectiveCamera(48,1,.1,90),pos:V(0,1.68,4.5),yaw:0,pitch:-.05,keys:{},velocity:new THREE.Vector3(),bob:0,flash:false,clues:new Set(),focus:null,subtitle:'雨声敲在窗上。录音机的指示灯亮着。',ready:false},
+ B:{id:'B',name:'林澄',scene:'station',camera:new THREE.PerspectiveCamera(48,1,.1,110),pos:V(1.5,1.68,8),yaw:0,pitch:-.05,keys:{},velocity:new THREE.Vector3(),bob:0,flash:false,clues:new Set(),focus:null,subtitle:'广播重复着同一句话，像一段被卡住的旧录音。',ready:false}
 };
+let bokehPass=null,cinemaQuality=true;
+if(BokehPass&&!lowPowerDevice){
+ try{bokehPass=new BokehPass(scenes.studio,players.A.camera,{focus:5.2,aperture:.00014,maxblur:.0045});bokehPass.enabled=false;composer.insertPass(bokehPass,2);}
+ catch(error){console.warn('[Two Cities] Cinematic DOF unavailable; lens grading remains active.',error);bokehPass=null;}
+}
+
 function makeFirstPersonHand(camera){
  const root=new THREE.Group();root.renderOrder=5;
  const sleeve=new THREE.MeshStandardMaterial({color:'#36596a',roughness:.88});
@@ -1262,7 +1382,7 @@ function enterWaiting(id){
  }
 }
 function finishStart(){
- state.started=true;$('opening').classList.add('hidden');canvas.style.opacity='1';startAmbient();
+ state.started=true;$('app').classList.add('game-live');$('opening').classList.add('hidden');canvas.style.opacity='1';startAmbient();
  const p=players[activeRole],from=p.pos.clone().add(V(-1.15,.82,2.35));
  $('dual').classList.add('cinematic-active');
  state.cinematicData={role:activeRole,start:performance.now(),duration:7800,from,to:p.pos.clone(),yawFrom:p.yaw-.20,yawTo:p.yaw,pitchFrom:.10,pitchTo:p.pitch,lineIndex:0,
@@ -1335,16 +1455,16 @@ function movePlayer(p,dt){
   p.stepClock+=dt;
   if(p.stepClock>(running?.36:.52)){p.stepClock=0;tone(running?78:64,.045,0,.006,'triangle')}
  }else p.stepClock=0;
- p.camera.fov=THREE.MathUtils.damp(p.camera.fov,running&&actualSpeed>2?67:(p.focus?55:60),4.5,dt);
+ p.camera.fov=THREE.MathUtils.damp(p.camera.fov,running&&actualSpeed>2?55:(p.focus?44:48),4.5,dt);
  p.camera.updateProjectionMatrix();
 }
 function updateCinematic(){
  const c=state.cinematicData;if(!c)return false;
  const p=players[c.role],elapsed=performance.now()-c.start,t=THREE.MathUtils.clamp(elapsed/c.duration,0,1),ease=t*t*(3-2*t);
  p.camera.position.lerpVectors(c.from,c.to,ease);
- const handheld=Math.sin(elapsed*.0011)*.008*(1-ease*.55);p.camera.position.x+=handheld;p.camera.position.y+=Math.sin(elapsed*.0008)*.006;
+ const handheld=Math.sin(elapsed*.0011)*.008*(1-ease*.55);p.camera.position.x+=handheld;p.camera.position.y+=Math.sin(elapsed*.0008)*.008;
  const yaw=c.yawFrom+(c.yawTo-c.yawFrom)*ease,pitch=c.pitchFrom+(c.pitchTo-c.pitchFrom)*ease;
- p.camera.rotation.set(pitch+Math.sin(elapsed*.0007)*.002,yaw,Math.sin(elapsed*.0009)*.0015,'YXZ');p.camera.fov=THREE.MathUtils.damp(p.camera.fov,52,2.5,.016);p.camera.updateProjectionMatrix();
+ p.camera.rotation.set(pitch+Math.sin(elapsed*.0007)*.0025,yaw,Math.sin(elapsed*.0009)*.0018,'YXZ');p.camera.fov=THREE.MathUtils.damp(p.camera.fov,45,2.5,.016);p.camera.updateProjectionMatrix();
  while(c.lineIndex<c.lines.length&&elapsed>=c.lines[c.lineIndex].at){setSubtitle(c.role,c.lines[c.lineIndex].text);c.lineIndex++;}
  if(t>=1){state.cinematicData=null;$('dual').classList.remove('cinematic-active');p.camera.position.copy(p.pos);p.camera.rotation.set(p.pitch,p.yaw,0,'YXZ');setSubtitle(c.role,c.endLine);$('stageText').textContent='现在由你来决定，先查哪一条线索。';return false;}
  return true;
@@ -1372,6 +1492,16 @@ function resize(){
  const r=$('dual').getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);composer.setSize(W,H);filmPass.uniforms.uResolution.value.set(W,H);
  for(const p of Object.values(players)){p.camera.aspect=W/Math.max(1,H);p.camera.updateProjectionMatrix()}
 }
+function setCinemaQuality(enabled,notify=true){
+ cinemaQuality=!!enabled;
+ const ratio=Math.min(window.devicePixelRatio||1,cinemaQuality?(lowPowerDevice?1.0:1.35):(lowPowerDevice?.78:1.0));
+ renderer.setPixelRatio(ratio);composer.setPixelRatio(ratio);
+ bloomPass.strength=cinemaQuality?.23:.11;bloomPass.radius=cinemaQuality?.32:.20;
+ if(bokehPass)bokehPass.enabled=false;
+ resize();$('qualityBtn').textContent=cinemaQuality?'电影画质 ON':'流畅模式';
+ if(notify)showToast(cinemaQuality?'电影画质已开启：宽银幕、体积光与选择性景深。':'已切换流畅模式：关闭电影景深并降低后期负载。');
+}
+
 function attachActiveCamera(p){
  const activeScene=scenes[p.scene]||scenes.studio;
  for(const other of Object.values(players)){if(other!==p&&other.camera.parent)other.camera.parent.remove(other.camera);}
@@ -1381,7 +1511,7 @@ function attachActiveCamera(p){
 }
 function render(){
  requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.04);
- const p=players[activeRole],activeScene=attachActiveCamera(p);const inCinematic=updateCinematic();if(!inCinematic)movePlayer(p,dt);const desiredFov=inCinematic?52:(state.dialogOpen?49:(p.keys.ShiftLeft||p.keys.ShiftRight?67:(p.focus?55:60)));p.camera.fov=THREE.MathUtils.damp(p.camera.fov,desiredFov,4.2,dt);p.camera.updateProjectionMatrix();updateRain(dt);updateFlashlights();updateHands(dt);
+ const p=players[activeRole],activeScene=attachActiveCamera(p);const inCinematic=updateCinematic();if(!inCinematic)movePlayer(p,dt);const desiredFov=inCinematic?45:(state.dialogOpen?46:(p.keys.ShiftLeft||p.keys.ShiftRight?55:(p.focus?44:48)));p.camera.fov=THREE.MathUtils.damp(p.camera.fov,desiredFov,4.2,dt);p.camera.updateProjectionMatrix();updateRain(dt);updateFlashlights();updateHands(dt);
  const train=scenes.station.userData.train;
  for(const mixer of avatarMixers)mixer.update(dt);
  if(train&&train.userData.headBeams){const approach=state.handshake&&!state.trainArrived?1:state.trainArrived?.62:0;for(const beam of train.userData.headBeams)beam.material.opacity=.018+approach*.055;for(const lamp of train.userData.headLamps||[])lamp.intensity=approach*2.4;}
@@ -1417,6 +1547,8 @@ function render(){
  for(const r of studioBuilt.userData.reels||[])r.rotation.z+=dt*1.1;
  for(const drop of studioBuilt.userData.rainStreaks||[]){drop.mesh.position.y-=drop.speed*dt;if(drop.mesh.position.y<2.22)drop.mesh.position.y=5.15;}
  filmPass.uniforms.uTime.value=clock.elapsedTime;
+ for(const scene of Object.values(scenes))for(const beam of scene.userData.cinematicBeams||[])beam.material.uniforms.uTime.value=clock.elapsedTime;
+ if(bokehPass){bokehPass.scene=activeScene;bokehPass.camera=p.camera;bokehPass.enabled=cinemaQuality&&!lowPowerDevice&&(!!state.cinematicData||!!p.focus);bokehPass.uniforms.focus.value=state.cinematicData?5.0:(p.focus?3.6:8.0);bokehPass.uniforms.aperture.value=state.cinematicData?.00015:.000075;bokehPass.uniforms.maxblur.value=state.cinematicData?.0045:.0022;}
  renderPass.scene=activeScene;renderPass.camera=p.camera;renderer.setScissorTest(false);composer.render(dt);
  if(state.signalSentAt&&performance.now()-state.signalSentAt>12000){state.signalSentAt=0;showToast('确认窗口结束，请顾屿重新发送脉冲。');updateHUD()}
  if(state.bypass&&performance.now()-state.bypassAt>15000){state.bypass=false;state.sequence=[];waitingBuilt.lever.rotation.z=-.45;showToast('旁路保持超时，顾屿需要重新压住。');updateHUD()}
@@ -1449,6 +1581,7 @@ canvas.addEventListener('pointermove',e=>{if(!drag||state.dialogOpen||state.bran
 canvas.addEventListener('pointerup',()=>{suppressClick=!!drag?.moved;drag=null});
 canvas.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}if(state.started&&!state.dialogOpen&&!state.branchOpen&&!state.ending){const p=players[activeRole];updateFocus(p);if(p.focus)interact(p)}});
 $('roleSwitch').onclick=()=>setActiveRole(activeRole==='A'?'B':'A');
+$('qualityBtn').onclick=()=>setCinemaQuality(!cinemaQuality);
 $('soundBtn').onclick=()=>{ambientEnabled=!ambientEnabled;if(ambientEnabled){startAmbient();$('soundBtn').textContent='环境声 ON'}else{stopAmbient();$('soundBtn').textContent='环境声 OFF'}};
 $('fullscreenBtn').onclick=async()=>{try{if(!document.fullscreenElement)await $('dual').requestFullscreen();else await document.exitFullscreen()}catch(e){showToast('当前浏览器未允许全屏，请使用浏览器菜单。')}};
 $('touchInteract').onclick=()=>{if(state.cinematicData)skipCinematic();else if(state.started&&!state.dialogOpen){const p=players[activeRole];updateFocus(p);interact(p)}};
@@ -1538,37 +1671,51 @@ async function loadPhotogrammetryMaterials(){
  try{
   const textureLoader=new THREE.TextureLoader();
   const resolution=lowPowerDevice?'1k':'2k';
-  const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/'+resolution+'/concrete_floor_01/concrete_floor_01_';
-  const [diffuse,normal,rough]=await Promise.all([
-   textureLoader.loadAsync(base+'diff_'+resolution+'.jpg'),
-   textureLoader.loadAsync(base+'nor_gl_'+resolution+'.jpg'),
-   textureLoader.loadAsync(base+'rough_'+resolution+'.jpg')
+  const loadSet=async(asset)=>{
+   const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/'+resolution+'/'+asset+'/'+asset+'_';
+   const [diffuse,normal,rough]=await Promise.all([
+    textureLoader.loadAsync(base+'diff_'+resolution+'.jpg'),
+    textureLoader.loadAsync(base+'nor_gl_'+resolution+'.jpg'),
+    textureLoader.loadAsync(base+'rough_'+resolution+'.jpg')
+   ]);
+   return {diffuse,normal,rough};
+  };
+  const [concreteSet,woodSet,wallSet]=await Promise.all([
+   loadSet('concrete_floor_01'),loadSet('wood_planks'),loadSet('beige_wall_001')
   ]);
-  function apply(material,repeatX,repeatY){
+  function apply(material,set,repeatX,repeatY,normalStrength=.36){
    const copy=t=>{const q=t.clone();q.wrapS=q.wrapT=THREE.RepeatWrapping;q.repeat.set(repeatX,repeatY);q.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());q.needsUpdate=true;return q};
-   material.map=copy(diffuse);material.map.colorSpace=THREE.SRGBColorSpace;
-   material.normalMap=copy(normal);material.normalScale.set(.42,.42);
-   material.roughnessMap=copy(rough);material.roughness=1;material.bumpMap=null;material.needsUpdate=true;
+   material.map=copy(set.diffuse);material.map.colorSpace=THREE.SRGBColorSpace;
+   material.normalMap=copy(set.normal);material.normalScale.set(normalStrength,normalStrength);
+   material.roughnessMap=copy(set.rough);material.roughness=1;material.bumpMap=null;material.needsUpdate=true;
   }
-  apply(floorStudio,8,7);
-  apply(scenes.station.userData.concreteMaterial,15,33);
-  apply(scenes.waiting.userData.floorMaterial,9,10);
-  console.info('[Two Cities] PBR concrete textures loaded from Poly Haven (CC0).');
+  apply(floorStudio,concreteSet,8,7,.30);
+  apply(scenes.station.userData.concreteMaterial,concreteSet,15,33,.42);
+  apply(scenes.waiting.userData.floorMaterial,concreteSet,9,10,.32);
+  apply(wood,woodSet,2.4,1.8,.28);
+  apply(plaster,wallSet,3.8,2.5,.20);
+  apply(darkPlaster,wallSet,4.5,3.0,.16);
+  console.info('[Two Cities] CC0 PBR concrete, weathered wood and plaster textures loaded.');
  }catch(error){console.warn('[Two Cities] PBR texture download failed; procedural fallback retained.',error)}
 }
+
 function loadNightEnvironment(){
- const loader=new RGBELoader();
  const resolution=lowPowerDevice?'1k':'2k';
- const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/zwinger_night_'+resolution+'.hdr';
- loader.load(url,hdr=>{
-  const pmrem=new THREE.PMREMGenerator(renderer);
-  const env=pmrem.fromEquirectangular(hdr).texture;
-  scenes.station.environment=env;scenes.station.environmentIntensity=.68;
-  scenes.waiting.environment=env;scenes.waiting.environmentIntensity=.52;
-  hdr.dispose();pmrem.dispose();
-  console.info('[Two Cities] Night HDR environment loaded from Poly Haven (CC0).');
- },undefined,error=>console.warn('[Two Cities] HDRI unavailable; room environment retained.',error));
+ const applyHDR=(asset,targetScenes,intensity)=>{
+  const loader=new RGBELoader();
+  const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/'+asset+'_'+resolution+'.hdr';
+  loader.load(url,hdr=>{
+   const pmrem=new THREE.PMREMGenerator(renderer);
+   const env=pmrem.fromEquirectangular(hdr).texture;
+   targetScenes.forEach(scene=>{scene.environment=env;scene.environmentIntensity=intensity});
+   hdr.dispose();pmrem.dispose();
+   console.info('[Two Cities] HDR environment loaded:',asset);
+  },undefined,error=>console.warn('[Two Cities] HDRI unavailable:',asset,error));
+ };
+ applyHDR('dresden_station_night',[scenes.station],.82);
+ applyHDR('zwinger_night',[scenes.studio,scenes.waiting],.58);
 }
+
 function start(){
  resize();window.addEventListener('resize',resize);updateHUD();render();
 }

@@ -1,0 +1,54 @@
+name: Validate cinematic v6
+
+on:
+  push:
+    branches: [cinematic-v6-filmgrade, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-feature-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract module and validate v6 page
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path("cinematic-v6.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', page, re.S)
+          if not match:
+              raise SystemExit("module script not found")
+          Path("/tmp/cinematic-v6.mjs").write_text(match.group(1), encoding="utf-8")
+          ids = re.findall(r'\bid="([^"]+)"', page)
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          if duplicates:
+              raise SystemExit("duplicate HTML ids: " + ", ".join(duplicates))
+          required_ids = ["qualityBtn", "opening", "startBtn", "roleSwitch", "caseBtn", "soundBtn"]
+          missing = [item for item in required_ids if item not in ids]
+          if missing:
+              raise SystemExit("missing controls: " + ", ".join(missing))
+          required_features = [
+              "function addVolumetricBeam",
+              "loadSet('wood_planks')",
+              "loadSet('beige_wall_001')",
+              "dresden_station_night",
+              "new BokehPass",
+              "function setCinemaQuality",
+              "function loadCinematicTrain",
+              "function loadCinematicCharacters",
+              "function updateCinematic",
+              "renderer.domElement.id='sharedCanvas'"
+          ]
+          absent = [item for item in required_features if item not in page]
+          if absent:
+              raise SystemExit("missing cinematic feature: " + ", ".join(absent))
+          print("HTML IDs:", len(ids), "unique; cinematic features:", len(required_features))
+          PY
+          node --check /tmp/cinematic-v6.mjs

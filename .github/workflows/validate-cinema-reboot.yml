@@ -1,0 +1,46 @@
+name: Validate cinema reboot
+
+on:
+  push:
+    branches: [cinema-reboot-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and validate module
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path("the-last-departure.html").read_text(encoding="utf-8")
+          m = re.search(r'<script type="module">(.*?)</script>', page, re.S)
+          if not m:
+              raise SystemExit("module script not found")
+          Path("/tmp/the-last-departure.mjs").write_text(m.group(1), encoding="utf-8")
+          ids = re.findall(r'\bid="([^"]+)"', page)
+          dup = sorted({x for x in ids if ids.count(x)>1})
+          if dup:
+              raise SystemExit("duplicate ids: " + ", ".join(dup))
+          required = [
+            "GLTFLoader","RGBELoader","PointerLockControls",
+            "scene.environment=env","new THREE.Points","new THREE.SpotLight",
+            "new THREE.ExtrudeGeometry","THE LAST DEPARTURE",
+            "cdn.mint.gg/owned-artifacts/ee3b4af15fbe0a06a2af9f9547681d5ada949b0e0a70f81f0d4f86f080de0e18",
+            "cdn.mint.gg/owned-artifacts/281642c53c2ba2199b478a85f727c453f7bace7aa516de0fb592943250a4f91b",
+            "cdn.mint.gg/owned-artifacts/4a5a5083207d5f7220d6c9300a3012382a6ab71063094970b7550f4472ab4a6d"
+          ]
+          missing = [x for x in required if x not in page]
+          if missing:
+              raise SystemExit("missing features/assets: " + ", ".join(missing))
+          print(f"Validated {len(ids)} unique DOM ids and {len(required)} required feature/asset markers.")
+          PY
+          node --check /tmp/the-last-departure.mjs

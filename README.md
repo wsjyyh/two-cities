@@ -1,25 +1,37 @@
-# 《双城成行》｜最新试玩版本
+# THE LAST DEPARTURE｜最后一班列车
 
-**v6.1 ·《第七位乘客》夜景 HDR 电影版**
+**全新实时 3D 电影原型 · 2026.12.17**
 
-**直接进入游戏：** https://wsjyyh.github.io/two-cities/film-premiere-20261217.html?build=20261217-2159
+**直接进入：** https://wsjyyh.github.io/two-cities/the-last-departure.html?build=20261217-1429
 
-这次不是单纯增加滤镜，而是以 v5.1 的完整三场景调查游戏为基础，重做全屏宽银幕呈现、电影布光、三套真实夜景 HDR 背景与 PBR 反射、木材/墙面/混凝土纹理、体积光束、选择性景深和胶片调色。原有双主角、列车、案卷、证人质询、证据链和多结局均保留。
+这是一套独立于此前所有版本的全新项目：没有湘潭工作室、没有旧场景，也没有方块建筑占位。以真实比例的车站、站台、轨道、高速列车和带动作的人物模型构成场景。
+
+### 本版内容
+- Country Railway Station：39,292 triangles，LOD0/1/2。
+- High-Speed Train：89,080 triangles，39 米列车组，包含轮组、转向架、受电弓和车门节点。
+- Station Platform 与 Railway Track：真实比例模块化 GLB。
+- 两名带 idle / look-around 动画的人物。
+- Tevy Worn Asphalt 1K KTX2 PBR：Color、Normal、ORM。
+- Poly Haven Shanghai Bund 1K HDR：夜景背景与图像式环境照明。
+- 雨滴、雾气、体积光、湿地反射、电影调色、列车进站镜头。
+- WASD 移动、鼠标环视、电影/流畅画质切换。
 
 ### 操作
-- 桌面：WASD / 方向键移动、鼠标拖动环视、Shift 奔跑、E 调查、F 手电筒。
-- 顶部可切换顾屿 / 林澄、案卷、共同线索、环境声和全屏。
-- 右上角「电影画质 ON」可切换电影画质 / 流畅模式。
-- 手机可使用屏幕方向键、调查和手电筒按钮。
+- 点击「进入电影序章」观看列车进站镜头。
+- 序章结束后点击画面，使用 WASD 移动、鼠标环视。
+- 点击「直接自由探索」可跳过序章。
+- 右上角切换电影画质与流畅模式。
 
-### 视觉资源与设备
-- PBR 纹理和 HDR 环境来自 Poly Haven 的 CC0 资源。
-- 桌面端优先使用 2K 材质；低功耗设备自动降至 1K。
-- 电影景深只在片头演出和调查聚焦时启用，流畅模式会关闭景深并降低后期负载。
+### 免费资产与许可
+- 车站、列车、站台、轨道、人物和柏油路面 PBR：Tevy，CC0 1.0。
+- 夜景 HDR：Poly Haven，CC0。
+- Three.js：MIT 许可。
 
-**旧版本：** [v5.1 视觉样板存档](https://wsjyyh.github.io/two-cities/cinematic-v5-archive.html) · [v3 雨夜调查版](https://wsjyyh.github.io/two-cities/cinematic-v3.html) · [v2 电影试玩](https://wsjyyh.github.io/two-cities/cinematic-v2.html)
+### 设备与验收边界
+按 GTX 1650 4GB、16GB RAM 的设备目标控制为 1K 纹理和适中的像素比。代码已通过 Node 22 语法及资产标记检查；尚需在实际电脑上确认浏览器下载外部 GLB/KTX2/HDR、GPU 帧率和最终画面。它是第一阶段实时 3D 视觉原型，不宣称已经达到 3A 游戏的资产、动画和制作规模。
 
-**验收边界：** 已通过 JavaScript 语法和页面功能检查；实际 GPU 帧率、外部模型/HDR 下载和不同浏览器的最终画面仍需在目标电脑实测。本版是电影化实时 3D 原型，不宣称已达到 UE5/3A 游戏的资产与动画水准。
+**旧项目存档：** [旧版主页](https://wsjyyh.github.io/two-cities/legacy-index-20261217.html) · [v6.1 旧版电影样板](https://wsjyyh.github.io/two-cities/cinematic-v6.html)
+
 
 ---
 

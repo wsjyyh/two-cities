@@ -30,7 +30,7 @@ jobs:
           duplicates = sorted({item for item in ids if ids.count(item) > 1})
           if duplicates:
               raise SystemExit("duplicate HTML ids: " + ", ".join(duplicates))
-          required_ids = ["qualityBtn", "sharedCanvas", "opening", "startBtn", "roleSwitch", "caseBtn", "soundBtn"]
+          required_ids = ["qualityBtn", "opening", "startBtn", "roleSwitch", "caseBtn", "soundBtn"]
           missing = [item for item in required_ids if item not in ids]
           if missing:
               raise SystemExit("missing controls: " + ", ".join(missing))
@@ -43,7 +43,8 @@ jobs:
               "function setCinemaQuality",
               "function loadCinematicTrain",
               "function loadCinematicCharacters",
-              "function updateCinematic"
+              "function updateCinematic",
+              "renderer.domElement.id='sharedCanvas'"
           ]
           absent = [item for item in required_features if item not in page]
           if absent:

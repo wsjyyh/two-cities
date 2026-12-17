@@ -124,20 +124,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1118;col
  .modalCard{padding:22px 18px}.modalTitle{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#quickSettings{position:fixed;z-index:14;right:clamp(18px,4vw,52px);top:clamp(72px,8vh,92px);display:flex;gap:7px;pointer-events:auto}
+#quickSettings button,#mobileFlash{border:1px solid #d9c49e55;background:rgba(7,13,19,.72);backdrop-filter:blur(12px);color:#d8c9ad;padding:8px 11px;border-radius:2px;font:10px/1.2 monospace;letter-spacing:.08em;cursor:pointer}
+#quickSettings button:hover,#mobileFlash:hover{border-color:#d9c49e;color:#fff1d7}
+#mobileFlash{display:none;position:fixed;z-index:14;right:22px;bottom:92px;border-radius:50%;width:54px;height:54px;padding:0}
+@media(max-width:760px){#quickSettings{top:66px;right:12px}#quickSettings button{font-size:9px;padding:7px 8px}#mobileFlash{display:block;right:22px;bottom:94px}}
 </style>
 </head>
 <body>
 <div id="world"></div><div id="grade"></div><div id="grain"></div>
 <div id="barTop" class="bar"></div><div id="barBottom" class="bar"></div>
 <header id="top"><div class="brand">BLOOM TOGETHER <b>双城成行</b></div><div id="chapter">INTERACTIVE CINEMA<br>ACT I · THE LAST TRAIN</div></header>
+<div id="quickSettings"><button id="qualityToggle" type="button">画质优先</button><button id="soundToggle" type="button">声音：开</button></div>
 <section id="mission"><div class="kicker" id="missionKicker">顾屿视角 · 站外广场</div><h2 id="missionTitle">找到那张车票</h2><div id="missionText">雨夜里，末班车正在驶向临川站。你需要找到那张被撕开的车票。</div></section>
 <div id="roles"><button class="role active" id="roleA" type="button">顾屿 · A</button><button class="role" id="roleB" type="button">林澄 · B</button></div>
 <div id="clues"><span id="clueAStatus">A线索：未取得</span><span id="clueBStatus">B线索：未取得</span></div>
 <div id="crosshair"></div><div id="prompt"></div>
 <div id="subtitle">“车站的钟停在 23:17。可我明明听见，列车还没有进站。”</div>
-<div id="controlsHint">WASD 移动 · 鼠标环视 · Shift 奔跑 · E 调查<br>手机：左侧摇杆移动，右侧滑动环视</div>
+<div id="controlsHint">WASD 移动 · 鼠标环视 · Shift 奔跑 · E 调查 · F 手电筒<br>手机：左侧摇杆移动，右侧滑动环视</div>
 <div id="credit">CINEMATIC LOOKDEV · REAL-TIME 3D<br>BLOOM · FILM GRADE · ATMOSPHERIC LIGHT · PBR</div>
-<div id="mobilePad"><div id="stick"></div></div><button id="mobileUse" type="button">调查 E</button>
+<div id="mobilePad"><div id="stick"></div></div><button id="mobileFlash" type="button">手电筒</button><button id="mobileUse" type="button">调查 E</button>
 <div id="loading"><div class="loadCard"><div class="loadKicker">REAL-TIME 3D WORLD · NOT A PANORAMA</div><div class="loadTitle">双城成行</div><div class="loadDesc">正在装载车站、列车、人物与真实材质。<br>如果部分外部资源无法访问，将自动使用内置场景继续启动。</div><div id="loadTrack"><div id="loadBar"></div></div><div id="loadState">LOADING 3D ASSETS · 04%</div><div id="errorText"></div></div></div>
 <div id="opening"><div class="openCard"><div class="openKicker">ACT I · THE LAST TRAIN</div><h1 class="openTitle">雨夜终点站</h1><div class="openDesc">23:17，临川站。<br>这一次，你不是在看一张车站照片。<br>你将真正走进站台，在列车、建筑与雨水之间寻找线索。<br><br>顾屿和林澄分别看见不同的真相。只有两个人的发现汇合，<br>那只行李箱才会打开。</div><div class="openMeta">电影镜头开场 · 实时 3D 场景 · 双主角双线索协作</div><button class="primary" id="startBtn" type="button">进入电影</button></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalCard"><div class="modalEyebrow" id="modalEyebrow">CASE FILE · 23:17</div><h3 class="modalTitle" id="modalTitle">现场线索</h3><div class="modalBody" id="modalBody"></div><div id="evidenceArea"></div><div id="codeArea" style="display:none"><input id="codeInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="— — — —" aria-label="四位密码"></div><div id="choiceArea" style="display:none"></div><div class="modalActions"><button class="secondary" id="modalClose" type="button">返回现场</button><button class="primary" id="modalSubmit" type="button">收下线索</button></div></div></div>
@@ -262,6 +268,8 @@ let nearestInteractable=null;
 const joystick={x:0,y:0,active:false,id:null,originX:0,originY:0};
 let lookTouch=null,lastLookX=0,lastLookY=0;
 let rainPositions=null,rainVelocities=null,rainPoints=null;
+let flashlight=null,flashlightOn=false;
+let soundEnabled=true,audioContext=null,audioMaster=null;
 const rainCount=isMobile?220:620;
 const puddleLocations=[];
 const rainRipples=[];
@@ -384,6 +392,8 @@ function makeEnvironment(){
  const warm=new THREE.PointLight(0xd99a61,16,30,2);warm.position.set(-7,5.2,-8);scene.add(warm);
  const stationGlow=new THREE.PointLight(0xdcae79,10,20,2);stationGlow.position.set(-14,5,-11);scene.add(stationGlow);
  const head=new THREE.SpotLight(0xa9c5d8,24,48,Math.PI/8,.58,1.8);head.position.set(0,2.6,7.2);head.target.position.set(0,1.1,-8);scene.add(head,head.target);
+ flashlight=new THREE.SpotLight(0xc7d9e8,0,24,Math.PI/7,.42,1.5);
+ flashlight.castShadow=false;scene.add(flashlight,flashlight.target);
 }
 function addVolumetricBeam(x,y,z,color=0xffd1a0,opacity=.012){
  const material=new THREE.ShaderMaterial({
@@ -935,7 +945,7 @@ function startClueShot(mode){
  $('prompt').style.display='none';$('cinemaBars').classList.add('active');
  const fromPosition=camera.position.clone(),fromFov=camera.fov;
  const start=performance.now(),duration=1050;
- if(bokehPass){bokehPass.enabled=!isMobile;bokehPass.uniforms.aperture.value=.00026;bokehPass.uniforms.maxblur.value=.006;}
+ if(bokehPass){bokehPass.enabled=!isMobile&&qualityMode==='cinema';bokehPass.uniforms.aperture.value=.00018;bokehPass.uniforms.maxblur.value=.004;}
  function shotFrame(now){
   const raw=Math.min(1,(now-start)/duration);
   const t=THREE.MathUtils.smoothstep(raw,0,1);
@@ -960,12 +970,55 @@ function updateRain(dt){
  }
  rainPoints.geometry.attributes.position.needsUpdate=true;
 }
+function applyQuality(mode,notify=true){
+ qualityMode=mode;
+ const ratio=Math.min(devicePixelRatio||1,isMobile?.78:(mode==='cinema'?.90:.72));
+ renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
+ composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);
+ if(gtaoPass){gtaoPass.enabled=mode==='cinema'&&!isMobile;gtaoPass.setSize(Math.max(240,Math.floor(innerWidth*ratio*.48)),Math.max(135,Math.floor(innerHeight*ratio*.48)));}
+ if(bokehPass){bokehPass.enabled=false;bokehPass.uniforms.aperture.value=0;}
+ bloomPass.strength=mode==='cinema'?.065:.032;bloomPass.radius=mode==='cinema'?.18:.12;
+ $('qualityToggle').textContent=mode==='cinema'?'画质优先':'流畅优先';
+ if(notify)showToast(mode==='cinema'?'已切换至画质优先。若帧率下降，可切换流畅优先。':'已切换至流畅优先。');
+}
+function startAmbience(){
+ if(!soundEnabled)return;
+ const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;
+ if(!audioContext){
+  audioContext=new AudioCtor();audioMaster=audioContext.createGain();audioMaster.gain.value=0;audioMaster.connect(audioContext.destination);
+  const length=audioContext.sampleRate*3,buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);let last=0;
+  for(let i=0;i<length;i++){const white=Math.random()*2-1;last=last*.82+white*.18;data[i]=last*.72;}
+  const noise=audioContext.createBufferSource();noise.buffer=buffer;noise.loop=true;
+  const high=audioContext.createBiquadFilter();high.type='highpass';high.frequency.value=180;
+  const low=audioContext.createBiquadFilter();low.type='lowpass';low.frequency.value=2600;
+  const rainGain=audioContext.createGain();rainGain.gain.value=.23;
+  noise.connect(high);high.connect(low);low.connect(rainGain);rainGain.connect(audioMaster);noise.start();
+  [48,73].forEach((freq,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();osc.type='sine';osc.frequency.value=freq;gain.gain.value=i===0?.018:.009;filter.type='lowpass';filter.frequency.value=140;osc.connect(filter);filter.connect(gain);gain.connect(audioMaster);osc.start();});
+ }
+ audioContext.resume();audioMaster.gain.setTargetAtTime(.42,audioContext.currentTime,.9);
+}
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+ if(soundEnabled){startAmbience();if(audioMaster&&audioContext)audioMaster.gain.setTargetAtTime(.42,audioContext.currentTime,.25);}
+ else if(audioMaster&&audioContext)audioMaster.gain.setTargetAtTime(0,audioContext.currentTime,.2);
+ $('soundToggle').textContent=soundEnabled?'声音：开':'声音：关';showToast(soundEnabled?'环境音已开启。':'环境音已关闭。');
+}
+function playStationChime(){
+ if(!soundEnabled||!audioContext)return;
+ const now=audioContext.currentTime;
+ [659.25,523.25,783.99].forEach((freq,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,now+i*.24);gain.gain.setValueAtTime(.0001,now+i*.24);gain.gain.exponentialRampToValueAtTime(.035,now+i*.24+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.52);osc.connect(gain);gain.connect(audioMaster);osc.start(now+i*.24);osc.stop(now+i*.56);});
+}
+function toggleFlashlight(){
+ flashlightOn=!flashlightOn;if(flashlight)flashlight.intensity=flashlightOn?22:0;
+ $('mobileFlash').textContent=flashlightOn?'关闭灯光':'手电筒';showToast(flashlightOn?'手电筒已开启。':'手电筒已关闭。');
+}
 function startIntro(){
+ startAmbience();playStationChime();
  started=true;$('opening').classList.add('hide');setTimeout(()=>$('opening').style.display='none',850);
  $('cinemaBars').classList.add('active');
  controlsEnabled=false;trainStopped=false;trainArrivalTime=clock.elapsedTime;if(trainRoot)trainRoot.position.z=trainStartZ;
  camera.fov=47;camera.updateProjectionMatrix();
- if(bokehPass){bokehPass.enabled=true;bokehPass.uniforms.aperture.value=.0002;bokehPass.uniforms.maxblur.value=.0055;}
+ if(bokehPass){bokehPass.enabled=qualityMode==='cinema'&&!isMobile;bokehPass.uniforms.aperture.value=.00016;bokehPass.uniforms.maxblur.value=.004;}
  const endPos=new THREE.Vector3(roles.A.spawn.x,roles.A.spawn.y+1.68,roles.A.spawn.z);
  const endTarget=new THREE.Vector3(-4,2,-12);
  const cameraPath=new THREE.CatmullRomCurve3([
@@ -1031,12 +1084,15 @@ renderer.domElement.addEventListener('pointermove',e=>{
 });
 renderer.domElement.addEventListener('pointerup',e=>{if(lookTouch===e.pointerId)lookTouch=null;});
 renderer.domElement.addEventListener('pointercancel',()=>lookTouch=null);
-window.addEventListener('keydown',e=>{keyState[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape'&&modalMode)closeModal();});
+window.addEventListener('keydown',e=>{keyState[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='KeyF'&&started)toggleFlashlight();if(e.code==='Escape'&&modalMode)closeModal();});
 window.addEventListener('keyup',e=>{keyState[e.code]=false;});
 window.addEventListener('blur',()=>{Object.keys(keyState).forEach(k=>keyState[k]=false);resetPad();desktopDragId=null;lookTouch=null;});
 $('roleA').addEventListener('click',()=>{if(started){roleMemory[activeRole]={position:player.position.clone(),yaw,pitch};activeRole='A';player.position.copy(roleMemory.A.position);yaw=roleMemory.A.yaw;pitch=roleMemory.A.pitch;if(!state.clueA){player.position.copy(roles.A.spawn);yaw=roles.A.yaw;pitch=roles.A.pitch;}updateHUD();}});
 $('roleB').addEventListener('click',()=>{if(started){roleMemory[activeRole]={position:player.position.clone(),yaw,pitch};activeRole='B';player.position.copy(roleMemory.B.position);yaw=roleMemory.B.yaw;pitch=roleMemory.B.pitch;if(!state.clueB){player.position.copy(roles.B.spawn);yaw=roles.B.yaw;pitch=roles.B.pitch;}updateHUD();}});
 $('startBtn').addEventListener('click',startIntro);
+$('qualityToggle').addEventListener('click',()=>applyQuality(qualityMode==='cinema'?'smooth':'cinema'));
+$('soundToggle').addEventListener('click',toggleSound);
+$('mobileFlash').addEventListener('click',toggleFlashlight);
 $('modalClose').addEventListener('click',closeModal);$('modalSubmit').addEventListener('click',submitModal);
 $('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitModal();});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
@@ -1055,12 +1111,12 @@ pad.addEventListener('pointerup',resetPad);pad.addEventListener('pointercancel',
 
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- const ratio=Math.min(devicePixelRatio||1,isMobile?1.1:1.35);
+ const ratio=Math.min(devicePixelRatio||1,isMobile?.78:(qualityMode==='cinema'?.90:.72));
  renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);
  composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);
  if(gtaoPass)gtaoPass.setSize(
-  Math.max(320,Math.floor(innerWidth*ratio*.72)),
-  Math.max(180,Math.floor(innerHeight*ratio*.72))
+  Math.max(240,Math.floor(innerWidth*ratio*.48)),
+  Math.max(135,Math.floor(innerHeight*ratio*.48))
  );
 });
 
@@ -1113,6 +1169,8 @@ function animate(){
   if(k>=1){trainStopped=true;trainDoors.forEach(d=>{d.object.rotation.y=d.initial+d.direction*.82;});}
  }
  if(intro)updateIntro(now);else updateMovement(dt);
+ if(flashlight){const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);flashlight.position.copy(camera.position);flashlight.target.position.copy(camera.position).addScaledVector(forward,14);flashlight.intensity=flashlightOn?22:0;}
+ if(started&&controlsEnabled&&!modalMode){const moving=keyState.KeyW||keyState.KeyA||keyState.KeyS||keyState.KeyD;camera.position.y+=(moving?Math.sin(t*9)*.012:Math.sin(t*1.15)*.008);camera.rotation.z=Math.sin(t*.42)*.0012;}
  mixers.forEach(m=>m.update(dt));
  updateRain(dt);
  updateRainRipples(t);

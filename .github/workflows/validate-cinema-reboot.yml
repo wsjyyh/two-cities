@@ -2,7 +2,7 @@ name: Validate cinema reboot
 
 on:
   push:
-    branches: [cinema-reboot-v1]
+    branches: [cinema-reboot-v1, cinema-reboot-v2-assets]
   workflow_dispatch:
 
 permissions:
@@ -31,12 +31,18 @@ jobs:
           if dup:
               raise SystemExit("duplicate ids: " + ", ".join(dup))
           required = [
-            "GLTFLoader","RGBELoader","PointerLockControls",
+            "GLTFLoader","RGBELoader","KTX2Loader","PointerLockControls","AnimationMixer",
             "scene.environment=env","new THREE.Points","new THREE.SpotLight",
-            "new THREE.ExtrudeGeometry","THE LAST DEPARTURE",
-            "cdn.mint.gg/owned-artifacts/ee3b4af15fbe0a06a2af9f9547681d5ada949b0e0a70f81f0d4f86f080de0e18",
-            "cdn.mint.gg/owned-artifacts/281642c53c2ba2199b478a85f727c453f7bace7aa516de0fb592943250a4f91b",
-            "cdn.mint.gg/owned-artifacts/4a5a5083207d5f7220d6c9300a3012382a6ab71063094970b7550f4472ab4a6d"
+            "addAnimatedCharacter","addRepeatedModel","loadGroundPBR","THE LAST DEPARTURE",
+            "https://tevy.dev/materials/asphalt/v1/","color-1k.ktx2",
+            "normal-1k.ktx2",
+            "orm-1k.ktx2",
+            "https://tevy.dev/models/railway-station/v2/lod0.glb",
+            "https://tevy.dev/models/station-platform/v2/lod0.glb",
+            "https://tevy.dev/models/rail-track-straight/v1/lod0.glb",
+            "https://tevy.dev/models/high-speed-train/v1/lod0.glb",
+            "https://tevy.dev/models/casual-walker/v1/lod0.glb",
+            "https://tevy.dev/models/hiker/v1/lod0.glb"
           ]
           missing = [x for x in required if x not in page]
           if missing:

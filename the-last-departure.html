@@ -26,10 +26,12 @@ canvas{display:block;width:100%;height:100%}
 .eyebrow{font:10px/1.6 ui-monospace,monospace;letter-spacing:.32em;color:var(--gold);margin-bottom:20px}
 h1{font-size:clamp(40px,7vw,86px);font-weight:300;letter-spacing:.12em;line-height:1.04;margin:0 0 20px;text-shadow:0 8px 40px #000}
 h1 span{display:block;font-size:.27em;letter-spacing:.5em;color:#c3c6c3;margin-top:18px}
+.asset-note{font:9px/1.8 ui-monospace,monospace;letter-spacing:.12em;color:#8f9ca1;margin:-12px 0 24px}
 .lead{max-width:540px;font-size:13px;line-height:2;color:#c1c8c9;letter-spacing:.04em;margin:0 0 30px}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 button{appearance:none;border:1px solid rgba(213,188,147,.65);background:linear-gradient(120deg,rgba(180,145,99,.92),rgba(92,67,44,.9));color:#fff5e7;padding:14px 24px;font-size:11px;letter-spacing:.2em;cursor:pointer;transition:.25s}
 button:hover{filter:brightness(1.18);transform:translateY(-1px)}
+button:disabled{opacity:.42;cursor:wait;transform:none;filter:none}
 button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25);color:#d4d9d8}
 #loading{position:absolute;z-index:15;left:50%;bottom:calc(clamp(28px,6vh,70px) + 22px);transform:translateX(-50%);width:min(360px,72vw);font:10px/1.7 ui-monospace,monospace;color:#b9c4c5;letter-spacing:.12em;text-align:center;pointer-events:none}
 #loadbar{height:2px;background:#29333a;margin-top:8px;overflow:hidden}
@@ -58,8 +60,9 @@ button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25)
  <div class="menu-inner">
   <div class="eyebrow">A CINEMATIC REALTIME 3D PROTOTYPE · 01</div>
   <h1>最后一班列车<span>THE LAST DEPARTURE</span></h1>
-  <p class="lead">午夜，暴雨，最后一座仍亮着灯的车站。<br>这不是旧版本的翻新，而是一套从零开始的实时 3D 场景实验。<br>先体验场景、材质、灯光、天气与镜头，再扩展完整游戏。</p>
-  <div class="actions"><button id="start">进入电影序章　↗</button><button id="explore" class="secondary">直接自由探索</button></div>
+  <p class="lead">午夜，暴雨，最后一座仍亮着灯的车站。<br>这不是旧版本的翻新，而是一套从零开始的实时 3D 场景实验。<br>真实比例车站、39 米高速列车、可动人物与电影镜头。</p>
+  <div class="asset-note">3D ASSETS · TEVY CC0 1.0　/　PBR SURFACE · TEVY CC0　/　NIGHT HDR · POLY HAVEN CC0</div>
+  <div class="actions"><button id="start" disabled>进入电影序章　↗</button><button id="explore" class="secondary" disabled>直接自由探索</button></div>
   <div id="assetError"></div>
  </div>
 </div>
@@ -69,6 +72,7 @@ button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25)
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -77,15 +81,18 @@ import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js'
 
 const $=id=>document.getElementById(id);
 const ASSETS={
- station:'https://cdn.mint.gg/owned-artifacts/ee3b4af15fbe0a06a2af9f9547681d5ada949b0e0a70f81f0d4f86f080de0e18',
- platform:'https://cdn.mint.gg/owned-artifacts/281642c53c2ba2199b478a85f727c453f7bace7aa516de0fb592943250a4f91b',
- train:'https://cdn.mint.gg/owned-artifacts/4a5a5083207d5f7220d6c9300a3012382a6ab71063094970b7550f4472ab4a6d'
+ station:'https://tevy.dev/models/railway-station/v2/lod0.glb',
+ platform:'https://tevy.dev/models/station-platform/v2/lod0.glb',
+ track:'https://tevy.dev/models/rail-track-straight/v1/lod0.glb',
+ train:'https://tevy.dev/models/high-speed-train/v1/lod0.glb',
+ passenger:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
+ hiker:'https://tevy.dev/models/hiker/v1/lod0.glb'
 };
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#070d13');
 scene.fog=new THREE.FogExp2('#081018',.0105);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,500);
-camera.position.set(0,2.05,18);
+camera.position.set(3.5,2.05,24);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
 renderer.setSize(innerWidth,innerHeight);
@@ -127,31 +134,49 @@ moon.shadow.camera.near=.5;moon.shadow.camera.far=130;moon.shadow.bias=-.00018;m
 const loader=new GLTFLoader();
 const clock=new THREE.Clock();
 let readyAssets=0,qualityMode='cinema',intro=false,introStart=0,freeMode=false,trainRoot=null;
-const loaded={station:false,platform:false,train:false,hdr:false};
+const loaded={station:false,platform:false,track:false,train:false,passenger:false,hiker:false,pbr:false,hdr:false};
+const mixers=[];const trainWheels=[];
 let modelsSettled=false;
 function progress(label){
  $('loadText').textContent=label;
  const count=Object.values(loaded).filter(Boolean).length;readyAssets=count;
- $('loadbar').firstElementChild.style.width=(count/4*100)+'%';
- if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500)}
+ $('loadbar').firstElementChild.style.width=(count/8*100)+'%';
+ if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500);$('start').disabled=false;$('explore').disabled=false}
 }
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',2400)}
 function castShadows(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=o.material.envMapIntensity??.8}}})}
-function centerAndScale(root,targetWidth,axis='x'){
- const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
- const dim=axis==='z'?size.z:size.x;const scale=targetWidth/dim;
- root.scale.setScalar(scale);root.position.x-=center.x*scale;root.position.y-=box.min.y*scale;root.position.z-=center.z*scale;
-}
-function addModel(key,url,target,position,rotationY=0,axis='x'){
+function addModel(key,url,position,rotationY=0){
  return new Promise((resolve,reject)=>{
   loader.load(url,gltf=>{
-   const root=gltf.scene;centerAndScale(root,target,axis);root.position.add(new THREE.Vector3(...position));root.rotation.y=rotationY;castShadows(root);scene.add(root);
-   loaded[key]=true;if(key==='train')trainRoot=root;progress('已载入 '+key+' · 场景资产就绪');resolve(root);
+   const root=gltf.scene;root.position.set(...position);root.rotation.y=rotationY;castShadows(root);scene.add(root);
+   loaded[key]=true;if(key==='train'){trainRoot=root;root.traverse(o=>{if(/wheelset/i.test(o.name))trainWheels.push(o)})}progress('已载入 '+key+' · Tevy CC0 真实模型');resolve(root);
   },xhr=>{if(xhr.total)progress('正在载入 '+key+' · '+Math.round(xhr.loaded/xhr.total*100)+'%')},err=>{console.error('Asset load failed',key,err);reject(err)});
  });
 }
+function addRepeatedModel(key,url,positions,rotationY=0){
+ return new Promise((resolve,reject)=>{
+  loader.load(url,gltf=>{
+   const base=gltf.scene;castShadows(base);
+   positions.forEach(position=>{const copy=base.clone(true);copy.position.set(...position);copy.rotation.y=rotationY;scene.add(copy)});
+   loaded[key]=true;progress('已载入 '+key+' 模块 × '+positions.length);resolve(base);
+  },undefined,err=>{console.error('Asset load failed',key,err);reject(err)});
+ });
+}
+function addAnimatedCharacter(key,url,position,rotationY,clipHint){
+ return new Promise((resolve,reject)=>{
+  loader.load(url,gltf=>{
+   const root=gltf.scene;root.position.set(...position);root.rotation.y=rotationY;castShadows(root);scene.add(root);
+   if(gltf.animations?.length){
+    const mixer=new THREE.AnimationMixer(root);mixers.push(mixer);
+    const clip=gltf.animations.find(a=>a.name.toLowerCase().includes(clipHint))||gltf.animations[0];
+    mixer.clipAction(clip).play();
+   }
+   loaded[key]=true;progress('已载入人物动画 · '+key);resolve(root);
+  },undefined,err=>{console.error('Character load failed',key,err);reject(err)});
+ });
+}
 
-// Subtle procedural asphalt/concrete maps: fine aggregate, joints and water-darkened patches.
+// Subtle procedural asphalt/concrete maps: fine aggregate, joints and water-darkened patches.// Subtle procedural asphalt/concrete maps: fine aggregate, joints and water-darkened patches.
 function makeSurfaceMaps(){
  const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d');
  ctx.fillStyle='#343a3d';ctx.fillRect(0,0,1024,1024);
@@ -165,35 +190,33 @@ function makeSurfaceMaps(){
 }
 const maps=makeSurfaceMaps();
 const groundMat=new THREE.MeshPhysicalMaterial({map:maps.color,normalMap:maps.normal,normalScale:new THREE.Vector2(.34,.34),color:'#aab1b2',roughness:.48,metalness:.18,clearcoat:.34,clearcoatRoughness:.25});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,190),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-32);ground.receiveShadow=true;scene.add(ground);
-
-// A raised platform with softened corners and a proper beveled edge, not a box building.
-function makePlatform(){
- const shape=new THREE.Shape();shape.moveTo(-7,-42);shape.lineTo(-2.1,-42);shape.quadraticCurveTo(-1.4,-42,-1.4,-41.3);shape.lineTo(-1.4,19.3);shape.quadraticCurveTo(-1.4,20,-2.1,20);shape.lineTo(-7,20);shape.quadraticCurveTo(-7.7,20,-7.7,19.3);shape.lineTo(-7.7,-41.3);shape.quadraticCurveTo(-7.7,-42,-7,-42);
- const geo=new THREE.ExtrudeGeometry(shape,{depth:.42,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.13,bevelThickness:.12,curveSegments:10});
- const mat=new THREE.MeshPhysicalMaterial({color:'#596166',map:maps.color,normalMap:maps.normal,roughness:.56,metalness:.14,clearcoat:.25});
- const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(-5.1,.02,0);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
- const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,61),new THREE.MeshStandardMaterial({color:'#c1a16c',metalness:.65,roughness:.34}));
- edge.position.set(-3.78,.5,-10.5);scene.add(edge);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,190),groundMat);ground.geometry.setAttribute('uv2',ground.geometry.attributes.uv.clone());ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-32);ground.receiveShadow=true;scene.add(ground);
+async function loadGroundPBR(){
+ const ktx2=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/').detectSupport(renderer);
+ try{
+  const base='https://tevy.dev/materials/asphalt/v1/';
+  const [color,normal,orm]=await Promise.all([
+   ktx2.loadAsync(base+'color-1k.ktx2'),
+   ktx2.loadAsync(base+'normal-1k.ktx2'),
+   ktx2.loadAsync(base+'orm-1k.ktx2')
+  ]);
+  color.colorSpace=THREE.SRGBColorSpace;
+  for(const tex of [color,normal,orm]){
+   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+   tex.repeat.set(37.5,47.5);
+   tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  }
+  groundMat.map=color;groundMat.normalMap=normal;groundMat.aoMap=orm;
+  groundMat.roughnessMap=orm;groundMat.metalnessMap=orm;
+  groundMat.color.set('#ffffff');groundMat.roughness=1;groundMat.metalness=1;
+  groundMat.normalScale.set(.7,.7);groundMat.needsUpdate=true;
+  console.info('[THE LAST DEPARTURE] Tevy Worn Asphalt 1K CC0 PBR loaded.');
+ }catch(error){console.warn('[THE LAST DEPARTURE] PBR download unavailable; procedural surface fallback retained.',error)}
+ finally{ktx2.dispose();loaded.pbr=true;progress('真实路面 PBR 材质已处理');}
 }
-makePlatform();
 
-// Real steel rails, curved cable runs and individual sleepers.
-function makeRail(x){
- const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,.08,23),new THREE.Vector3(x,.08,5),new THREE.Vector3(x,.08,-18),new THREE.Vector3(x,.08,-42),new THREE.Vector3(x,.08,-72)]);
- const rail=new THREE.Mesh(new THREE.TubeGeometry(curve,180,.065,10,false),new THREE.MeshStandardMaterial({color:'#87939a',metalness:.92,roughness:.24}));
- rail.castShadow=true;scene.add(rail);
- const inner=new THREE.Mesh(new THREE.TubeGeometry(curve,180,.024,8,false),new THREE.MeshStandardMaterial({color:'#d0d3ce',metalness:.96,roughness:.18}));
- inner.position.y=.028;scene.add(inner);
-}
-makeRail(-1.35);makeRail(1.35);
-const sleeperGeo=new THREE.BoxGeometry(3.9,.18,.34);
-const sleeperMat=new THREE.MeshStandardMaterial({color:'#302b27',roughness:.88});
-const sleepers=new THREE.InstancedMesh(sleeperGeo,sleeperMat,105);
-const dummy=new THREE.Object3D();
-for(let i=0;i<105;i++){dummy.position.set(0,-.02,22-i*.88);dummy.rotation.set(0,0,0);dummy.updateMatrix();sleepers.setMatrixAt(i,dummy.matrix)}
-sleepers.castShadow=true;sleepers.receiveShadow=true;scene.add(sleepers);
 
+// Real-world station, platform, track and train geometry is loaded from CC0 GLB assets.
 // Overhead catenary: tapered poles, cross-arms and sagging wires.
 const poleMat=new THREE.MeshStandardMaterial({color:'#45515a',metalness:.72,roughness:.42});
 const wireMat=new THREE.MeshStandardMaterial({color:'#9da6a7',metalness:.88,roughness:.28});
@@ -209,18 +232,22 @@ for(const x of [-.9,.9]){
 
 // Platform canopy / bench asset, station facade and train are actual textured GLB models.
 const assetTasks=[
- addModel('station',ASSETS.station,31,[0,0,-62],0,'x'),
- addModel('platform',ASSETS.platform,15,[-5.5,.45,-18],Math.PI/2,'x'),
- addModel('train',ASSETS.train,14,[0,.1,-20],0,'z')
+ addModel('station',ASSETS.station,[-13.5,0,-43],0),
+ addRepeatedModel('platform',ASSETS.platform,Array.from({length:5},(_,i)=>[-3.6,0,15-i*12]),Math.PI/2),
+ addRepeatedModel('track',ASSETS.track,Array.from({length:9},(_,i)=>[0,0,20-i*10]),0),
+ addModel('train',ASSETS.train,[0,.6,-52],0),
+ addAnimatedCharacter('passenger',ASSETS.passenger,[-3.25,1.19,2],0,'idle'),
+ addAnimatedCharacter('hiker',ASSETS.hiker,[-3.25,1.19,-20],Math.PI,'look_around'),
+ loadGroundPBR()
 ];
 Promise.allSettled(assetTasks).then(results=>{
  modelsSettled=true;
  const failed=results.filter(x=>x.status==='rejected').length;
- progress(failed?'部分模型加载完成 · 继续使用可用资产':'真实 3D 模型全部就绪');
- if(failed){$('assetError').classList.add('show');$('assetError').textContent='有 '+failed+' 个远程模型暂时无法下载。请检查网络后重试；其余已成功加载的真实 3D 模型仍可体验。';}
+ progress(failed?'部分真实模型加载完成 · 可用资产已就绪':'真实车站、列车与人物资产全部就绪');
+ if(failed){$('assetError').classList.add('show');$('assetError').textContent='有 '+failed+' 个 CC0 模型暂时无法下载。请检查网络后重试；已成功加载的 3D 场景仍可体验。';}
 });
 
-// Night HDR: real 360-degree environment contributes to the sky and material reflections.
+// Night HDR: real 360-degree environment contributes to the sky and material reflections.// Night HDR: real 360-degree environment contributes to the sky and material reflections.
 new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/shanghai_bund_1k.hdr',hdr=>{
  hdr.mapping=THREE.EquirectangularReflectionMapping;
  const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
@@ -285,10 +312,10 @@ board.position.set(-5.4,5.8,-33);board.rotation.y=.12;scene.add(board);
 
 // Camera rail for the opening shot.
 const introCurve=new THREE.CatmullRomCurve3([
- new THREE.Vector3(-10,5.5,22),new THREE.Vector3(-6,3.1,9),new THREE.Vector3(-2.2,2.45,-4),new THREE.Vector3(1.2,2.2,-15),new THREE.Vector3(0,2.4,-28)
+ new THREE.Vector3(-11,8,26),new THREE.Vector3(-7,4.2,12),new THREE.Vector3(-3.5,2.8,-2),new THREE.Vector3(1.5,2.5,-17),new THREE.Vector3(3,2.35,-29)
 ]);
 const introLook=new THREE.CatmullRomCurve3([
- new THREE.Vector3(0,4,-30),new THREE.Vector3(0,3,-36),new THREE.Vector3(0,2.4,-30),new THREE.Vector3(-1,2.6,-25),new THREE.Vector3(-2,2.6,-19)
+ new THREE.Vector3(-2,3,-32),new THREE.Vector3(-1,2.8,-27),new THREE.Vector3(0,2.6,-21),new THREE.Vector3(-2.5,2.5,-18),new THREE.Vector3(-2.5,2.4,-15)
 ]);
 const controls=new PointerLockControls(camera,renderer.domElement);
 controls.pointerSpeed=.7;
@@ -299,7 +326,7 @@ window.addEventListener('keyup',e=>keys[e.code]=false);
 controls.addEventListener('lock',()=>{$('crosshair').classList.add('show');$('controlsHint').textContent='W A S D 移动　·　鼠标环视　·　ESC 释放鼠标'});
 controls.addEventListener('unlock',()=>{$('crosshair').classList.remove('show')});
 function enterExplore(){intro=false;freeMode=true;canExplore=true;$('menu').classList.add('hidden');controls.lock();toast('自由探索已开启 · WASD 移动 / 鼠标环视')}
-$('start').addEventListener('click',()=>{if(readyAssets<3)toast('3D 资产仍在加载，请稍候');$('menu').classList.add('hidden');intro=true;introStart=clock.elapsedTime;freeMode=false;});
+$('start').addEventListener('click',()=>{if(readyAssets<6)toast('部分 3D 资产仍在加载，请稍候');$('menu').classList.add('hidden');intro=true;introStart=clock.elapsedTime;freeMode=false;});
 $('explore').addEventListener('click',enterExplore);
 $('quality').addEventListener('click',()=>{
  qualityMode=qualityMode==='cinema'?'performance':'cinema';
@@ -323,7 +350,7 @@ function animate(){
  if(intro){
   const k=Math.min(1,(t-introStart)/16),e=k*k*(3-2*k);
   camera.position.copy(introCurve.getPoint(e));camera.lookAt(introLook.getPoint(e));
-  if(trainRoot){trainRoot.position.z=-20+Math.sin(Math.min(1,k*1.4)*Math.PI)*1.8}
+  if(trainRoot){const approach=k*k*(3-2*k);trainRoot.position.z=-52+36*approach;trainWheels.forEach(w=>{w.rotation.x+=dt*3.1*(1-approach*.85)})}
   if(k>=1){intro=false;freeMode=true;canExplore=true;$('bottomline').style.opacity='1';toast('序章结束 · 点击画面开始自由探索')}
  }
  if(controls.isLocked){
@@ -333,8 +360,9 @@ function animate(){
   velocity.x=THREE.MathUtils.damp(velocity.x,side*speed,8,dt);
   velocity.z=THREE.MathUtils.damp(velocity.z,forward*speed,8,dt);
   controls.moveRight(velocity.x*dt);controls.moveForward(velocity.z*dt);
-  const p=camera.position;p.y=1.72;p.x=THREE.MathUtils.clamp(p.x,-14,14);p.z=THREE.MathUtils.clamp(p.z,-48,20);
+  const p=camera.position;p.y=Math.max(1.72,p.y);p.x=THREE.MathUtils.clamp(p.x,-22,20);p.z=THREE.MathUtils.clamp(p.z,-70,30);
  }
+ for(const mixer of mixers)mixer.update(dt);
  composer.render();
 }
 animate();

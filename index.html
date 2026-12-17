@@ -251,7 +251,8 @@ try{
  THREE=await import('three');
  const [
   roundedModule, roomEnvironmentModule, composerModule, renderPassModule,
-  bloomModule, shaderPassModule, outputPassModule
+  bloomModule, shaderPassModule, outputPassModule, gltfLoaderModule,
+  ktx2LoaderModule, meshoptModule, rgbeLoaderModule
  ] = await Promise.all([
   import('three/addons/geometries/RoundedBoxGeometry.js'),
   import('three/addons/environments/RoomEnvironment.js'),
@@ -259,7 +260,11 @@ try{
   import('three/addons/postprocessing/RenderPass.js'),
   import('three/addons/postprocessing/UnrealBloomPass.js'),
   import('three/addons/postprocessing/ShaderPass.js'),
-  import('three/addons/postprocessing/OutputPass.js')
+  import('three/addons/postprocessing/OutputPass.js'),
+  import('three/addons/loaders/GLTFLoader.js'),
+  import('three/addons/loaders/KTX2Loader.js'),
+  import('three/addons/libs/meshopt_decoder.module.js'),
+  import('three/addons/loaders/RGBELoader.js')
  ]);
  var RoundedBoxGeometry=roundedModule.RoundedBoxGeometry;
  var RoomEnvironment=roomEnvironmentModule.RoomEnvironment;
@@ -268,6 +273,10 @@ try{
  var UnrealBloomPass=bloomModule.UnrealBloomPass;
  var ShaderPass=shaderPassModule.ShaderPass;
  var OutputPass=outputPassModule.OutputPass;
+ var GLTFLoader=gltfLoaderModule.GLTFLoader;
+ var KTX2Loader=ktx2LoaderModule.KTX2Loader;
+ var MeshoptDecoder=meshoptModule.MeshoptDecoder;
+ var RGBELoader=rgbeLoaderModule.RGBELoader;
 }catch(err){
  const opening=document.getElementById('opening');
  if(opening){opening.classList.remove('hidden');opening.innerHTML='<div class="card"><div class="kicker">3D ENGINE NOT LOADED</div><h1>暂时无法载入场景</h1><p class="lead">游戏需要从网络加载 Three.js。请检查网络连接，或通过本地 HTTP 服务打开此页面后重试。</p></div>';}
@@ -566,6 +575,7 @@ function buildStudio(){
 function buildStation(){
  const s=new THREE.Scene();s.background=new THREE.Color('#1b3a4b');s.fog=new THREE.FogExp2('#365463',.009);lightRoom(s,'#b9d4e2',1.0);
  const concrete=mat('#65777c',.22,.22,{map:makeNoiseTexture('#65777c')});
+ s.userData.concreteMaterial=concrete;
  box(s,30,.34,66,concrete,0,-.18,-17);addPuddles(s,46,{x:27,z:60,cx:0,cz:-17});
  // tactile line, rails and sleepers.
  box(s,.72,.04,64,mat('#c39b4e',.5,.15),-2.8,.02,-17);
@@ -607,7 +617,7 @@ function buildStation(){
  const trainDoorR=box(trainDoorGroup,.055,1.88,.54,mat('#263c46',.28,.48),0,0,.28);
  box(trainDoorGroup,.025,1.58,.035,glass,.034,0,-.28,{cast:false});
  box(trainDoorGroup,.025,1.58,.035,glass,.034,0,.28,{cast:false});
- trainDoors.push({left:trainDoorL,right:trainDoorR});
+ trainDoors.push({left:trainDoorL,right:trainDoorR,baseLeft:trainDoorL.position.z,baseRight:trainDoorR.position.z});
  const trainLampMat=mat('#e8d2a5',.22,.12,{emissive:'#ffcf82',emissiveIntensity:1.8});
  for(const x of [-1.25,1.25]){
   sphere(train,.105,trainLampMat,x,2.45,-34.7);
@@ -659,6 +669,7 @@ function buildStation(){
 function buildWaiting(){
  const s=new THREE.Scene();s.background=new THREE.Color('#243d49');s.fog=new THREE.FogExp2('#40555d',.014);lightRoom(s,'#c5d9e2',1.08);
  const floor=mat('#59696d',.19,.24,{map:makeNoiseTexture('#59696d')});
+ s.userData.floorMaterial=floor;
  box(s,18,.3,20,floor,0,-.16,0);addPuddles(s,18,{x:16,z:17,cx:0,cz:0});
  box(s,18,6.5,.3,plaster,0,3.2,-10);box(s,.3,6.5,20,plaster,-9,3.2,0);box(s,.3,6.5,20,plaster,9,3.2,0);box(s,18,.25,20,darkPlaster,0,6.5,0);
  // Rain windows and empty clock.
@@ -718,8 +729,8 @@ for(const scene of Object.values(scenes))scene.updateMatrixWorld(true);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
 catch(error){const opening=document.getElementById('opening');if(opening){opening.classList.remove('hidden');opening.innerHTML='<div class="card"><div class="kicker">WEBGL NOT AVAILABLE</div><h1>这台设备暂时无法启动 3D 场景</h1><p class="lead">请使用最新版 Chrome、Edge 或 Safari，并开启硬件加速后重试。若仍无法启动，请换用支持 WebGL 的设备。</p></div>';}throw error;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.2:1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.20;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.35:2.0));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 renderer.setClearColor('#203845',1);
 $('canvasA').remove();$('canvasB').remove();renderer.domElement.id='sharedCanvas';renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:1;pointer-events:auto;z-index:1';
 $('dual').appendChild(renderer.domElement);
@@ -735,7 +746,7 @@ pmremGenerator.dispose();roomEnvironment.dispose?.();
 const composer=new EffectComposer(renderer);
 const renderPass=new RenderPass(scenes.studio,new THREE.PerspectiveCamera(60,1,.1,100));
 composer.addPass(renderPass);
-const bloomPass=new UnrealBloomPass(new THREE.Vector2(1,1),.19,.32,.86);
+const bloomPass=new UnrealBloomPass(new THREE.Vector2(1,1),.14,.24,.90);
 composer.addPass(bloomPass);
 const filmPass=new ShaderPass({
  uniforms:{tDiffuse:{value:null},uTime:{value:0},uResolution:{value:new THREE.Vector2(1,1)}},
@@ -1262,7 +1273,7 @@ function finishStart(){
 function resetGame(){
  state.started=false;state.cinematicData=null;$('dual').classList.remove('cinematic-active');stopAmbient();state.stage=0;state.signalSentAt=0;state.handshake=false;state.keyFound=false;state.roomReady={A:false,B:false};state.bypass=false;state.bypassAt=0;state.sequence=[];state.puzzleSolved=false;state.doorReady={A:false,B:false};state.failures=0;state.branchOpen=false;state.choices={A:null,B:null};state.ending=false;state.drawerOpen=false;state.trainArrived=false;state.trainDoorsOpen=false;state.interrogations={liang:false,zhou:false,wu:false};state.deductions={A:false,B:false,joint:false};state.deductionPicks={A:[],B:[],joint:[]};state.caseSolved=false;state.challengeAttempts={};
  const train=scenes.station.userData.train;if(train)train.position.z=-45;
- const trainDoors=scenes.station.userData.trainDoors||[];for(const d of trainDoors){d.left.position.z=-.28;d.right.position.z=.28;}
+ const trainDoors=scenes.station.userData.trainDoors||[];for(const d of trainDoors){d.left.position.z=d.baseLeft??-.28;d.right.position.z=d.baseRight??.28;}
  for(const player of Object.values(players)){player.clues.clear();player.focus=null;player.lastFocus=null;player.flash=false;player.velocity.set(0,0,0);for(const key of Object.keys(player.keys))player.keys[key]=false;}players.A.scene='studio';players.A.pos.set(0,1.68,4.5);players.A.velocity.set(0,0,0);players.A.bob=0;players.A.yaw=0;players.A.pitch=-.05;
  players.B.scene='station';players.B.pos.set(1.5,1.68,8);players.B.velocity.set(0,0,0);players.B.bob=0;players.B.yaw=0;players.B.pitch=-.05;
  studioBuilt.userData.drawerGroup.position.z=-.78;studioBuilt.userData.envelope.visible=false;interactableMap.envelope.root.visible=false;
@@ -1372,7 +1383,8 @@ function render(){
  requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.04);
  const p=players[activeRole],activeScene=attachActiveCamera(p);const inCinematic=updateCinematic();if(!inCinematic)movePlayer(p,dt);const desiredFov=inCinematic?52:(state.dialogOpen?49:(p.keys.ShiftLeft||p.keys.ShiftRight?67:(p.focus?55:60)));p.camera.fov=THREE.MathUtils.damp(p.camera.fov,desiredFov,4.2,dt);p.camera.updateProjectionMatrix();updateRain(dt);updateFlashlights();updateHands(dt);
  const train=scenes.station.userData.train;
- if(train&&train.userData.headBeams){const approach=state.handshake&&!state.trainArrived?1:state.trainArrived?.62:0;for(const beam of train.userData.headBeams)beam.material.opacity=.018+approach*.055;}
+ for(const mixer of avatarMixers)mixer.update(dt);
+ if(train&&train.userData.headBeams){const approach=state.handshake&&!state.trainArrived?1:state.trainArrived?.62:0;for(const beam of train.userData.headBeams)beam.material.opacity=.018+approach*.055;for(const lamp of train.userData.headLamps||[])lamp.intensity=approach*2.4;}
  if(train&&state.handshake&&!state.trainArrived){
   train.position.z=THREE.MathUtils.damp(train.position.z,-18,1.22,dt);
   if(Math.abs(train.position.z+18)<.10){train.position.z=-18;state.trainArrived=true;showToast('末班列车停稳。车门正在解锁。');setSubtitle('A','顾屿：车停了。林澄，去 317 号柜拿钥匙。');setSubtitle('B','林澄：我看见车门灯变绿了。');}
@@ -1381,10 +1393,12 @@ function render(){
  if(trainDoors.length){
   const opening=state.trainArrived;
   for(const d of trainDoors){
-   d.left.position.z=THREE.MathUtils.damp(d.left.position.z,opening?-.57:-.28,7,dt);
-   d.right.position.z=THREE.MathUtils.damp(d.right.position.z,opening?.57:.28,7,dt);
+   const leftClosed=d.baseLeft??-.28,rightClosed=d.baseRight??.28;
+   d.left.position.z=THREE.MathUtils.damp(d.left.position.z,leftClosed+(opening?-.57:0),7,dt);
+   d.right.position.z=THREE.MathUtils.damp(d.right.position.z,rightClosed+(opening?.57:0),7,dt);
   }
-  state.trainDoorsOpen=opening&&Math.abs(trainDoors[0].left.position.z+.57)<.025;
+  const firstDoor=trainDoors[0],leftOpen=(firstDoor?.baseLeft??-.28)-.57;
+  state.trainDoorsOpen=opening&&!!firstDoor&&Math.abs(firstDoor.left.position.z-leftOpen)<.025;
  }
  if(!inCinematic){
   const phase=clock.elapsedTime*(p.keys.ShiftLeft||p.keys.ShiftRight?12.5:9.2);
@@ -1463,9 +1477,105 @@ function animateLight(){
   s.traverse(o=>{if(o.userData&&o.userData.flicker){o.intensity=o.userData.base*(.94+Math.sin(t*8+o.id)*.025)}});
  }
 }
+const avatarMixers=[];
+function createCinematicAssetLoader(){
+ const ktx2=new KTX2Loader()
+  .setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/')
+  .detectSupport(renderer);
+ return new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
+}
+async function loadCinematicTrain(){
+ const train=scenes.station.userData.train;
+ if(!train)return;
+ try{
+  const loader=createCinematicAssetLoader();
+  const gltf=await loader.loadAsync('https://tevy.dev/models/high-speed-train/v1/lod0.glb');
+  const model=gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const center=bounds.getCenter(new THREE.Vector3());
+  model.position.set(-center.x,-bounds.min.y-.25,-center.z-15.05);
+  for(const child of [...train.children])child.visible=false;
+  train.add(model);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  train.userData.realModel=model;
+  const doorL=model.getObjectByName('door_L'),doorR=model.getObjectByName('door_R');
+  if(doorL&&doorR)scenes.station.userData.trainDoors[0]={left:doorL,right:doorR,baseLeft:doorL.position.z,baseRight:doorR.position.z};
+  const beams=[];
+  for(const x of [-.78,.78]){
+   const lamp=new THREE.PointLight('#fff0d5',0,22,1.6);lamp.position.set(x,1.65,4.48);train.add(lamp);
+   const beam=new THREE.Mesh(new THREE.ConeGeometry(1.12,14,24,1,true),new THREE.MeshBasicMaterial({color:'#f3dfbd',transparent:true,opacity:.018,side:THREE.DoubleSide,depthWrite:false}));
+   beam.rotation.x=Math.PI/2;beam.position.set(x,1.48,11.5);train.add(beam);beams.push(beam);
+  }
+  train.userData.headBeams=beams;
+  train.userData.headLamps=[...train.children].filter(o=>o.isPointLight);
+  console.info('[Two Cities] High-detail train model loaded.');
+ }catch(error){console.warn('[Two Cities] High-detail train unavailable; using built-in train.',error)}
+}
+async function loadCinematicCharacters(){
+ try{
+  const loader=createCinematicAssetLoader();
+  const [a,b]=await Promise.all([
+   loader.loadAsync('https://tevy.dev/models/casual-walker/v1/lod0.glb'),
+   loader.loadAsync('https://tevy.dev/models/hiker/v1/lod0.glb')
+  ]);
+  waitingBuilt.avatarA.visible=false;waitingBuilt.avatarB.visible=false;
+  const wrap=(gltf,x,z)=>{
+   const root=new THREE.Group();root.position.set(x,0,z);root.visible=false;
+   const character=gltf.scene;character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   root.add(character);waitingBuilt.scene.add(root);
+   const mixer=new THREE.AnimationMixer(character);
+   const idle=gltf.animations.find(c=>/idle/i.test(c.name))||gltf.animations[0];
+   if(idle)mixer.clipAction(idle).play();
+   avatarMixers.push(mixer);return root;
+  };
+  waitingBuilt.avatarA=wrap(a,-.82,-8.35);
+  waitingBuilt.avatarB=wrap(b,.82,-8.35);
+  console.info('[Two Cities] Rigged character models loaded.');
+ }catch(error){console.warn('[Two Cities] Character models unavailable; using built-in silhouettes.',error)}
+}
+async function loadPhotogrammetryMaterials(){
+ try{
+  const textureLoader=new THREE.TextureLoader();
+  const resolution=lowPowerDevice?'1k':'2k';
+  const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/'+resolution+'/concrete_floor_01/concrete_floor_01_';
+  const [diffuse,normal,rough]=await Promise.all([
+   textureLoader.loadAsync(base+'diff_'+resolution+'.jpg'),
+   textureLoader.loadAsync(base+'nor_gl_'+resolution+'.jpg'),
+   textureLoader.loadAsync(base+'rough_'+resolution+'.jpg')
+  ]);
+  function apply(material,repeatX,repeatY){
+   const copy=t=>{const q=t.clone();q.wrapS=q.wrapT=THREE.RepeatWrapping;q.repeat.set(repeatX,repeatY);q.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());q.needsUpdate=true;return q};
+   material.map=copy(diffuse);material.map.colorSpace=THREE.SRGBColorSpace;
+   material.normalMap=copy(normal);material.normalScale.set(.42,.42);
+   material.roughnessMap=copy(rough);material.roughness=1;material.bumpMap=null;material.needsUpdate=true;
+  }
+  apply(floorStudio,8,7);
+  apply(scenes.station.userData.concreteMaterial,15,33);
+  apply(scenes.waiting.userData.floorMaterial,9,10);
+  console.info('[Two Cities] PBR concrete textures loaded from Poly Haven (CC0).');
+ }catch(error){console.warn('[Two Cities] PBR texture download failed; procedural fallback retained.',error)}
+}
+function loadNightEnvironment(){
+ const loader=new RGBELoader();
+ const resolution=lowPowerDevice?'1k':'2k';
+ const url='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/'+resolution+'/zwinger_night_'+resolution+'.hdr';
+ loader.load(url,hdr=>{
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const env=pmrem.fromEquirectangular(hdr).texture;
+  scenes.station.environment=env;scenes.station.environmentIntensity=.68;
+  scenes.waiting.environment=env;scenes.waiting.environmentIntensity=.52;
+  hdr.dispose();pmrem.dispose();
+  console.info('[Two Cities] Night HDR environment loaded from Poly Haven (CC0).');
+ },undefined,error=>console.warn('[Two Cities] HDRI unavailable; room environment retained.',error));
+}
 function start(){
  resize();window.addEventListener('resize',resize);updateHUD();render();
 }
+loadCinematicTrain();
+loadCinematicCharacters();
+loadPhotogrammetryMaterials();
+loadNightEnvironment();
 start();
 </script>
 </body>

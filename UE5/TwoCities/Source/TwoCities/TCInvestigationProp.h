@@ -5,6 +5,8 @@
 #include "TCInteractable.h"
 #include "TCInvestigationProp.generated.h"
 
+class UStaticMeshComponent;
+
 UCLASS(Blueprintable)
 class TWOCITIES_API ATCInvestigationProp : public AActor, public ITCInteractable
 {

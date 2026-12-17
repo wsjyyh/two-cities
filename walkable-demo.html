@@ -7,6 +7,28 @@
 <title>双城成行 · 雨夜终点站 | 可行走 3D 电影体验</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tevy.dev" crossorigin>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+</script>
+<script>
+window.addEventListener('error', function (event) {
+  const box = document.getElementById('errorText');
+  if (!box) return;
+  box.style.display = 'block';
+  box.textContent = '网页脚本加载失败：' + (event.message || '请刷新页面或更换浏览器网络环境。');
+});
+window.addEventListener('unhandledrejection', function (event) {
+  const box = document.getElementById('errorText');
+  if (!box) return;
+  box.style.display = 'block';
+  box.textContent = '3D 资源加载失败：' + (event.reason?.message || String(event.reason || '请刷新页面重试。'));
+});
+</script>
 <style>
 :root{color-scheme:dark;--gold:#d7bd8d;--paper:#eee8dc;--muted:#aeb8b9}
 *{box-sizing:border-box}

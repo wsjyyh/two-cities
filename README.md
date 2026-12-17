@@ -2,7 +2,7 @@
 
 **v6.0 ·《第七位乘客》电影视觉版**
 
-**直接进入游戏：** https://wsjyyh.github.io/two-cities/cinematic-v6.html?rev=1294500
+**直接进入游戏：** https://wsjyyh.github.io/two-cities/cinematic-v6.html?rev=79d13e3
 
 这次不是单纯增加滤镜，而是以 v5.1 的完整三场景调查游戏为基础，重做全屏宽银幕呈现、电影布光、分场景 HDR 环境反射、木材/墙面/混凝土 PBR 纹理、体积光束、选择性景深和胶片调色。原有双主角、列车、案卷、证人质询、证据链和多结局均保留。
 

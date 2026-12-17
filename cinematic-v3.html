@@ -161,39 +161,40 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
-const renderPixelRatio=Math.min(devicePixelRatio||1,isMobile?1.1:1.35);
+const renderPixelRatio=Math.min(devicePixelRatio||1,isMobile?.78:.90);
+let qualityMode='cinema';
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance',precision:'highp'});
 renderer.setPixelRatio(renderPixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;
-renderer.toneMappingExposure=.76;
+renderer.toneMappingExposure=.66;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('world').appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x09121b);
-scene.fog=new THREE.FogExp2(0x101a24,.0115);
+scene.background=new THREE.Color(0x050a10);
+scene.fog=new THREE.FogExp2(0x0b151e,.0135);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.08,1200);
 camera.rotation.order='YXZ';
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
 const gtaoPass=!isMobile?new GTAOPass(
  scene,camera,
- Math.max(320,Math.floor(innerWidth*renderPixelRatio*.72)),
- Math.max(180,Math.floor(innerHeight*renderPixelRatio*.72)),
+ Math.max(240,Math.floor(innerWidth*renderPixelRatio*.48)),
+ Math.max(135,Math.floor(innerHeight*renderPixelRatio*.48)),
  undefined,
- {radius:.34,distanceExponent:1.15,thickness:.82,distanceFallOff:1,scale:.82,samples:8},
- {lumaPhi:8,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:8}
+ {radius:.28,distanceExponent:1.1,thickness:.72,distanceFallOff:1,scale:.7,samples:4},
+ {lumaPhi:8,depthPhi:2,normalPhi:3,radius:5,rings:2,samples:4}
 ):null;
-if(gtaoPass){gtaoPass.blendIntensity=.42;composer.addPass(gtaoPass);}
+if(gtaoPass){gtaoPass.blendIntensity=.30;composer.addPass(gtaoPass);}
 const bokehPass=!isMobile?new BokehPass(scene,camera,{focus:14,aperture:.0002,maxblur:.0055}):null;
 if(bokehPass){bokehPass.enabled=false;composer.addPass(bokehPass);}
-const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),isMobile?.055:.095,.22,.95);
+const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),isMobile?.035:.065,.18,.98);
 composer.addPass(bloomPass);
 const FilmGradeShader={
- uniforms:{tDiffuse:{value:null},uTime:{value:0},uGrain:{value:isMobile?.004:.008},uVignette:{value:.26}},
+ uniforms:{tDiffuse:{value:null},uTime:{value:0},uGrain:{value:isMobile?.003:.005},uVignette:{value:.31}},
  vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime;uniform float uGrain;uniform float uVignette;varying vec2 vUv;
  void main(){
@@ -219,8 +220,8 @@ composer.addPass(new OutputPass());
 composer.setPixelRatio(renderPixelRatio);
 composer.setSize(innerWidth,innerHeight);
 if(gtaoPass)gtaoPass.setSize(
- Math.max(320,Math.floor(innerWidth*renderPixelRatio*.72)),
- Math.max(180,Math.floor(innerHeight*renderPixelRatio*.72))
+ Math.max(240,Math.floor(innerWidth*renderPixelRatio*.48)),
+ Math.max(135,Math.floor(innerHeight*renderPixelRatio*.48))
 );
 const clock=new THREE.Clock();
 const raycaster=new THREE.Raycaster();
@@ -237,8 +238,6 @@ const MODEL={
  signalBox:'https://tevy.dev/models/signal-box/v2/lod0.glb',
  male:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
  female:'https://tevy.dev/models/hiker/v1/lod0.glb',
- office:'https://tevy.dev/models/office-tower/v2/lod1.glb',
- apartment:'https://tevy.dev/models/apartment-block/v2/lod1.glb',
 };
 const state={clueA:false,clueB:false,caseOpen:false,ending:null};
 const roles={
@@ -263,7 +262,7 @@ let nearestInteractable=null;
 const joystick={x:0,y:0,active:false,id:null,originX:0,originY:0};
 let lookTouch=null,lastLookX=0,lastLookY=0;
 let rainPositions=null,rainVelocities=null,rainPoints=null;
-const rainCount=isMobile?420:1200;
+const rainCount=isMobile?220:620;
 const puddleLocations=[];
 const rainRipples=[];
 
@@ -297,10 +296,10 @@ function addCylinder(rt,rb,h,mat,x,y,z,segments=16){
 }
 function makeCanvasTexture(draw,w=1024,h=512){
  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');draw(ctx,w,h);
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
 function makeMicroBumpTexture(seed,repeatX,repeatY){
- const size=512,c=document.createElement('canvas');c.width=size;c.height=size;
+ const size=256,c=document.createElement('canvas');c.width=size;c.height=size;
  const ctx=c.getContext('2d'),img=ctx.createImageData(size,size);
  let state=seed>>>0;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -347,10 +346,10 @@ function withTimeout(promise,ms,label){
 }
 function addPBRMaterial(name,tileSize,repeatX,repeatY){
  const base='https://tevy.dev/materials/'+name+'/v1/';
- const resolution=(!isMobile&&name==='asphalt')?'2k':'1k';
+ const resolution='1k';
  return Promise.all(['color','normal','orm'].map(m=>withTimeout(ktx2.loadAsync(base+m+'-'+resolution+'.ktx2'),9000,'PBR '+name+'/'+m))).then(([color,normal,orm])=>{
   color.colorSpace=THREE.SRGBColorSpace;
-  [color,normal,orm].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX||1,repeatY||1);t.anisotropy=8;});
+  [color,normal,orm].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX||1,repeatY||1);t.anisotropy=4;});
   const material=name==='asphalt'
    ?new THREE.MeshPhysicalMaterial({map:color,normalMap:normal,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:.68,metalness:.10,clearcoat:.22,clearcoatRoughness:.28})
    :new THREE.MeshStandardMaterial({map:color,normalMap:normal,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:.84,metalness:.08});
@@ -376,15 +375,15 @@ function makeEnvironment(){
  skyU['mieDirectionalG'].value=.84;
  skyU['sunPosition'].value.set(-.62,.018,-.78).normalize();
  scene.add(sky);
- const hemi=new THREE.HemisphereLight(0x91aabd,0x101820,.27);scene.add(hemi);
- const moon=new THREE.DirectionalLight(0x8da9c2,.72);moon.position.set(-24,36,18);moon.castShadow=true;
- moon.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
+ const hemi=new THREE.HemisphereLight(0x8195a5,0x0b1118,.16);scene.add(hemi);
+ const moon=new THREE.DirectionalLight(0x8da9c2,.48);moon.position.set(-24,36,18);moon.castShadow=true;
+ moon.shadow.mapSize.set(1024,1024);
  moon.shadow.camera.left=-55;moon.shadow.camera.right=55;moon.shadow.camera.top=55;moon.shadow.camera.bottom=-55;
  moon.shadow.bias=-.00035;moon.shadow.normalBias=.035;scene.add(moon);
- const fill=new THREE.DirectionalLight(0x3d5d75,.19);fill.position.set(24,12,-30);scene.add(fill);
- const warm=new THREE.PointLight(0xd99a61,46,34,2);warm.position.set(-7,5.2,-8);scene.add(warm);
- const stationGlow=new THREE.PointLight(0xdcae79,31,22,2);stationGlow.position.set(-14,5,-11);scene.add(stationGlow);
- const head=new THREE.SpotLight(0xa9c5d8,68,52,Math.PI/8,.58,1.8);head.position.set(0,2.6,7.2);head.target.position.set(0,1.1,-8);scene.add(head,head.target);
+ const fill=new THREE.DirectionalLight(0x3d5d75,.12);fill.position.set(24,12,-30);scene.add(fill);
+ const warm=new THREE.PointLight(0xd99a61,16,30,2);warm.position.set(-7,5.2,-8);scene.add(warm);
+ const stationGlow=new THREE.PointLight(0xdcae79,10,20,2);stationGlow.position.set(-14,5,-11);scene.add(stationGlow);
+ const head=new THREE.SpotLight(0xa9c5d8,24,48,Math.PI/8,.58,1.8);head.position.set(0,2.6,7.2);head.target.position.set(0,1.1,-8);scene.add(head,head.target);
 }
 function addVolumetricBeam(x,y,z,color=0xffd1a0,opacity=.012){
  const material=new THREE.ShaderMaterial({
@@ -414,8 +413,8 @@ function addCanopy(){
   rib.castShadow=true;scene.add(rib);
   const cross=addCylinder(.035,.035,4.15,steel,-4.22,5.55,z,10);cross.rotation.z=Math.PI/2;
   const lamp=addCylinder(.09,.09,.12,brass,-4.2,5.4,z,16);
-  const light=new THREE.PointLight(0xc7a77b,13,11,2);light.position.set(-4.2,5.15,z);scene.add(light);
-  if(!isMobile&&Math.round((z-zStart)/5.8)%2===0)addVolumetricBeam(-4.2,2.8,z,0xc7b18f,.009);
+  const light=new THREE.PointLight(0xc7a77b,5.5,9,2);light.position.set(-4.2,5.15,z);scene.add(light);
+  if(!isMobile&&qualityMode==='cinema'&&Math.round((z-zStart)/5.8)%3===0)addVolumetricBeam(-4.2,2.8,z,0xc7b18f,.0045);
  }
  const vertices=[],indices=[],u=[],v=[];
  const segX=24,segZ=40;
@@ -513,16 +512,16 @@ function addStreetFurniture(){
   const arm=addCylinder(.045,.045,1.1,black,-8.7,6.45,z,12);arm.rotation.z=Math.PI/2;
   const shade=new THREE.Mesh(new THREE.SphereGeometry(.18,16,10),new THREE.MeshStandardMaterial({color:0xc9b58f,emissive:0xb47a45,emissiveIntensity:.58,roughness:.36}));
   shade.position.set(-8.2,6.35,z);scene.add(shade);
-  const light=new THREE.PointLight(0xc59a6d,12,9,2);light.position.set(-8.2,6.1,z);scene.add(light);
-  if(!isMobile&&(z===-25||z===-7||z===2))addVolumetricBeam(-8.2,3.2,z,0xc59a6d,.008);
+  const light=new THREE.PointLight(0xc59a6d,5,8,2);light.position.set(-8.2,6.1,z);scene.add(light);
+  if(!isMobile&&qualityMode==='cinema'&&(z===-25||z===-7))addVolumetricBeam(-8.2,3.2,z,0xc59a6d,.004);
  }
  const sign=addBox(2.8,.95,.16,makeSign('临川站','LINCHUAN · PLATFORM 03'),-5.7,3.4,7.5);
  sign.rotation.y=-Math.PI/2;
 }
 function addPuddles(){
- const water=new THREE.MeshPhysicalMaterial({color:0x283b48,metalness:.38,roughness:.17,transparent:true,opacity:.34,clearcoat:.65,clearcoatRoughness:.08});
+ const water=new THREE.MeshPhysicalMaterial({color:0x1d303d,metalness:.28,roughness:.24,transparent:true,opacity:.24,clearcoat:.42,clearcoatRoughness:.16});
  const rng=(a,b)=>a+Math.random()*(b-a);
- for(let i=0;i<42;i++){
+ for(let i=0;i<26;i++){
   const x=rng(-24,18),z=rng(-34,23);
   if(x>-7&&x<-1&&z>-34&&z<12)continue;
   const rx=rng(.55,2.0),rz=rng(.28,.92),shape=new THREE.Shape();

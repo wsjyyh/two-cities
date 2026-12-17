@@ -1,3 +1,21 @@
+# 《双城成行》｜从零重建路线
+
+<badge>主开发路线：Unreal Engine 5.9</badge>
+
+本分支已决定**停止沿用旧 Three.js 场景作为主工程**，从 Unreal Engine 5.9 C++ 项目重新建设。视觉目标以《原神》和《黑神话：悟空》的制作完成度为参考，但角色、场景、材质、音乐与资产均采用原创或合法授权内容。
+
+- **UE5 工程入口：** [打开 TwoCities.uproject](UE5/TwoCities/TwoCities.uproject)
+- **视觉规范：** [美术方向与资产标准](UE5/docs/ART_DIRECTION.md)
+- **制作计划：** [垂直切片路线与验收标准](UE5/docs/PRODUCTION_ROADMAP.md)
+- **浏览器边界：** [UE 5.9 Web 目标说明](UE5/docs/WEB_TARGET.md)
+
+当前已建立 UE 5.9 C++ 工程骨架、桌面渲染配置、第一人称移动与调查接口、线索状态子系统。尚未导入最终环境/人物/动画资产，也未在 Unreal Editor 中编译、运行或进行 GPU 画面验收；因此本分支当前是新工程起点，不应被误认为已达到目标画质。
+
+## 旧版试玩（仅作历史原型）
+旧版浏览器 Three.js 试玩仍可打开，但不再作为新版本的画质基础：[旧版网页试玩](https://wsjyyh.github.io/two-cities/cinematic-v2.html?rev=e499ec3)。
+
+---
+
 # 《双城成行》当前可试玩版本
 
 **最新版本：雨夜终点站 · 电影调查镜头与行李箱开箱演出**  

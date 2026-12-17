@@ -60,7 +60,7 @@ button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25)
   <div class="eyebrow">A CINEMATIC REALTIME 3D PROTOTYPE · 01</div>
   <h1>最后一班列车<span>THE LAST DEPARTURE</span></h1>
   <p class="lead">午夜，暴雨，最后一座仍亮着灯的车站。<br>这不是旧版本的翻新，而是一套从零开始的实时 3D 场景实验。<br>真实比例车站、39 米高速列车、可动人物与电影镜头。</p>
-  <div class="asset-note">3D ASSETS · TEVY CC0 1.0　/　NIGHT HDR · POLY HAVEN CC0</div>
+  <div class="asset-note">3D ASSETS · TEVY CC0 1.0　/　PBR SURFACE · TEVY CC0　/　NIGHT HDR · POLY HAVEN CC0</div>
   <div class="actions"><button id="start">进入电影序章　↗</button><button id="explore" class="secondary">直接自由探索</button></div>
   <div id="assetError"></div>
  </div>
@@ -71,6 +71,7 @@ button.secondary{background:rgba(5,12,17,.58);border-color:rgba(207,216,217,.25)
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -132,13 +133,13 @@ moon.shadow.camera.near=.5;moon.shadow.camera.far=130;moon.shadow.bias=-.00018;m
 const loader=new GLTFLoader();
 const clock=new THREE.Clock();
 let readyAssets=0,qualityMode='cinema',intro=false,introStart=0,freeMode=false,trainRoot=null;
-const loaded={station:false,platform:false,track:false,train:false,passenger:false,hiker:false,hdr:false};
+const loaded={station:false,platform:false,track:false,train:false,passenger:false,hiker:false,pbr:false,hdr:false};
 const mixers=[];
 let modelsSettled=false;
 function progress(label){
  $('loadText').textContent=label;
  const count=Object.values(loaded).filter(Boolean).length;readyAssets=count;
- $('loadbar').firstElementChild.style.width=(count/7*100)+'%';
+ $('loadbar').firstElementChild.style.width=(count/8*100)+'%';
  if(modelsSettled&&loaded.hdr){$('loading').style.opacity='0';setTimeout(()=>$('loading').style.display='none',500)}
 }
 function toast(msg){$('toast').textContent=msg;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',2400)}
@@ -189,11 +190,33 @@ function makeSurfaceMaps(){
 const maps=makeSurfaceMaps();
 const groundMat=new THREE.MeshPhysicalMaterial({map:maps.color,normalMap:maps.normal,normalScale:new THREE.Vector2(.34,.34),color:'#aab1b2',roughness:.48,metalness:.18,clearcoat:.34,clearcoatRoughness:.25});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,190),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-32);ground.receiveShadow=true;scene.add(ground);
+async function loadGroundPBR(){
+ const ktx2=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/').detectSupport(renderer);
+ try{
+  const base='https://tevy.dev/materials/asphalt/v1/';
+  const [color,normal,orm]=await Promise.all([
+   ktx2.loadAsync(base+'color-1k.ktx2'),
+   ktx2.loadAsync(base+'normal-1k.ktx2'),
+   ktx2.loadAsync(base+'orm-1k.ktx2')
+  ]);
+  color.colorSpace=THREE.SRGBColorSpace;
+  for(const tex of [color,normal,orm]){
+   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+   tex.repeat.set(37.5,47.5);
+   tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  }
+  groundMat.map=color;groundMat.normalMap=normal;groundMat.aoMap=orm;
+  groundMat.roughnessMap=orm;groundMat.metalnessMap=orm;
+  groundMat.color.set('#ffffff');groundMat.roughness=1;groundMat.metalness=1;
+  groundMat.normalScale.set(.7,.7);groundMat.needsUpdate=true;
+  console.info('[THE LAST DEPARTURE] Tevy Worn Asphalt 1K CC0 PBR loaded.');
+ }catch(error){console.warn('[THE LAST DEPARTURE] PBR download unavailable; procedural surface fallback retained.',error)}
+ finally{ktx2.dispose();loaded.pbr=true;progress('真实路面 PBR 材质已处理');}
+}
 
-// A raised platform with softened corners and a proper beveled edge, not a box building.
-// Platform, track, station and train geometry now come from real-world-scale CC0 GLB assets. No procedural blockout buildings or fake rail meshes.
 
-// Overhead catenary: tapered poles, cross-arms and sagging wires.// Overhead catenary: tapered poles, cross-arms and sagging wires.
+// Real-world station, platform, track and train geometry is loaded from CC0 GLB assets.
+// Overhead catenary: tapered poles, cross-arms and sagging wires.
 const poleMat=new THREE.MeshStandardMaterial({color:'#45515a',metalness:.72,roughness:.42});
 const wireMat=new THREE.MeshStandardMaterial({color:'#9da6a7',metalness:.88,roughness:.28});
 for(let z=14;z>-66;z-=18){
@@ -213,7 +236,8 @@ const assetTasks=[
  addRepeatedModel('track',ASSETS.track,Array.from({length:9},(_,i)=>[0,0,20-i*10]),0),
  addModel('train',ASSETS.train,[0,.6,-52],0),
  addAnimatedCharacter('passenger',ASSETS.passenger,[-3.25,1.19,2],0,'idle'),
- addAnimatedCharacter('hiker',ASSETS.hiker,[-3.25,1.19,-20],Math.PI,'look_around')
+ addAnimatedCharacter('hiker',ASSETS.hiker,[-3.25,1.19,-20],Math.PI,'look_around'),
+ loadGroundPBR()
 ];
 Promise.allSettled(assetTasks).then(results=>{
  modelsSettled=true;
